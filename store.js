@@ -1,5 +1,29 @@
 (function () {
   'use strict';
+  /* ---- owner password lock (client-side: hides the page from visitors, see README note) ---- */
+  var GC = window.STORE_CONFIG || {};
+  if (GC.adminHash && GC.adminSalt) {
+    document.documentElement.classList.add('locked');
+    var KEY = 'laylatna:admin';
+    var sha = function (s) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); };
+    var unlock = function () { document.documentElement.classList.remove('locked'); var g = document.getElementById('gate'); if (g) g.remove(); };
+    var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+    var g = document.createElement('div'); g.id = 'gate'; g.className = 'gate';
+    g.innerHTML = '<form class="gate__box"><p class="gate__t">صفحة خاصة</p><input type="password" id="gate-pw" placeholder="كلمة السر" autocomplete="current-password"><button class="btn" type="submit">دخول</button><p class="err" id="gate-err"></p></form>';
+    document.body.appendChild(g);
+    if (!(window.crypto && crypto.subtle)) { document.getElementById('gate-err').textContent = 'افتح الصفحة عبر رابط https'; }
+    else if (saved === GC.adminHash) unlock();
+    g.querySelector('form').addEventListener('submit', function (e) {
+      e.preventDefault(); var pw = document.getElementById('gate-pw').value;
+      sha(GC.adminSalt + pw).then(function (hx) {
+        if (hx === GC.adminHash) { try { localStorage.setItem(KEY, hx); } catch (e2) {} unlock(); }
+        else { document.getElementById('gate-err').textContent = 'كلمة السر غير صحيحة'; document.getElementById('gate-pw').value = ''; }
+      });
+    });
+  }
+})();
+(function () {
+  'use strict';
   var $ = function (s) { return document.querySelector(s); };
   function b64url(str) {
     var bytes = new TextEncoder().encode(str), bin = '';
