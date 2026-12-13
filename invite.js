@@ -1,0 +1,120 @@
+/* =========================================================================
+   invite.js — personalises a template from its own link (no server, no database)
+   The link carries the details:  white.html?d=<base64url JSON>
+   Nothing is stored anywhere, so one invitation can never see or change another.
+   ========================================================================= */
+(function () {
+  'use strict';
+  var data = null, invalid = false;
+
+  function decode(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+    var bin = atob(s), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function str(v, max) { v = String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim(); return v.slice(0, max); }
+  function int(v, lo, hi) { v = parseInt(v, 10); return isFinite(v) && v >= lo && v <= hi ? v : null; }
+
+  try {
+    var q = new URLSearchParams(location.search).get('d');
+    if (q) {
+      var raw = JSON.parse(decode(q));
+      var d = {
+        g: str(raw.g, 30), b: str(raw.b, 30), v: str(raw.v, 60),
+        y: int(raw.y, 2024, 2100), m: int(raw.m, 1, 12), d: int(raw.d, 1, 31),
+        h: int(raw.h, 0, 23), i: int(raw.i, 0, 59),
+        w: String(raw.w || '').replace(/\D/g, ''), mu: raw.mu ? 1 : 0,
+        s: /^https:\/\/[^\s<>"']{4,400}$/.test(String(raw.s || '')) ? String(raw.s) : '',
+        yt: /^[\w-]{11}$/.test(String(raw.yt || '')) ? String(raw.yt) : '',
+        f: str(raw.f, 40), t: String(raw.t == null ? '' : raw.t).replace(/[\u0000-\u0008\u000b-\u001f<>]/g, '').trim().slice(0, 400)
+      };
+      var okDate = d.y && d.m && d.d && new Date(Date.UTC(d.y, d.m - 1, d.d)).getUTCDate() === d.d;
+      if (!d.g || !d.b || !d.v || !okDate || d.h == null || d.i == null) throw new Error('bad');
+      if (d.w && (d.w.length < 8 || d.w.length > 15)) d.w = '';
+      data = d;
+    }
+  } catch (e) { invalid = true; }
+
+  var HOURS = ['الواحدة', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة', 'الحادية عشرة', 'الثانية عشرة'];
+  function arabicTime(h, m) {
+    var p = h < 4 ? 'ليلاً' : h < 6 ? 'فجراً' : h < 12 ? 'صباحاً' : h < 15 ? 'ظهراً' : h < 18 ? 'عصراً' : h < 21 ? 'مساءً' : 'ليلاً';
+    var t = 'الساعة ' + HOURS[((h % 12) || 12) - 1];
+    if (m === 15) t += ' والربع'; else if (m === 30) t += ' والنصف'; else if (m) t += ' و' + m + ' دقيقة';
+    return t + ' ' + p;
+  }
+
+  window.InviteStore = {
+    data: data,
+    apply: function (C) {
+      if (!data) return;
+      C.groom = data.g; C.bride = data.b; C.venue = data.v;
+      C.date = { year: data.y, month: data.m, day: data.d };
+      C.time = { hour: data.h, minute: data.i };
+      C.displayTime = arabicTime(data.h, data.i); C.displayDate = null;
+      C.telegram = null; C.rsvpEndpoint = '';          // customer pages never use the owner's bot
+      if (data.yt) C.music = { src: '', volume: 0 };
+      else if (data.s) C.music = { src: data.s, volume: 0.55 };
+      else if (!data.mu) C.music = { src: '', volume: 0 };
+    },
+    afterRsvp: function (r, C) {
+      if (!data || !data.w) return;
+      var box = document.getElementById('rsvp-confirm'); if (!box || box.querySelector('.invite-wa')) return;
+      var msg = (r.attending ? '✅ تأكيد حضور' : '❌ اعتذار عن الحضور') + '\nالاسم: ' + r.name + '\nزفاف ' + C.groom + ' و' + C.bride;
+      var a = document.createElement('a'); a.className = 'invite-wa'; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.href = 'https://wa.me/' + data.w + '?text=' + encodeURIComponent(msg); a.textContent = 'أرسل ردّك لأصحاب الدعوة عبر واتساب';
+      box.appendChild(a);
+    }
+  };
+
+  /* YouTube background music: an official embedded player (kept visible, as YouTube requires),
+     created on the guest's first tap so the browser lets it play. */
+  function youtubeMusic(id) {
+    var started = false, evs = ['pointerup', 'touchend', 'click', 'keydown'];
+    var api = document.createElement('script'); api.src = 'https://www.youtube.com/iframe_api'; api.async = true; document.head.appendChild(api);
+    function start() {
+      if (started) return; started = true; evs.forEach(function (n) { window.removeEventListener(n, start, true); });
+      var box = document.createElement('div'); box.className = 'yt-mini'; box.setAttribute('aria-hidden', 'true'); box.innerHTML = '<div id="yt-holder"></div>';
+      document.body.appendChild(box);
+      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'yt-btn'; btn.setAttribute('aria-label', 'تشغيل أو إيقاف الموسيقى'); btn.textContent = '♪';
+      document.body.appendChild(btn); var on = true;
+      btn.addEventListener('click', function () { try { if (on) player.pauseVideo(); else player.playVideo(); on = !on; btn.classList.toggle('off', !on); } catch (e) {} });
+      var player, make = function () {
+        player = new YT.Player('yt-holder', { width: 200, height: 200, videoId: id,
+          playerVars: { autoplay: 1, loop: 1, playlist: id, playsinline: 1, rel: 0, controls: 1, modestbranding: 1 },
+          events: { onReady: function (e) { e.target.setVolume(55); e.target.playVideo(); } } });
+      };
+      if (window.YT && YT.Player) make(); else window.onYouTubeIframeAPIReady = make;
+    }
+    evs.forEach(function (n) { window.addEventListener(n, start, { capture: true, passive: true }); });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var st = document.createElement('style');
+    st.textContent = '.invite-wa{display:inline-block;margin-top:18px;padding:12px 26px;border-radius:999px;background:#3b2a30;color:#fff;text-decoration:none;font-size:19px}.invite-wa:hover{opacity:.9}.invite-family{display:block!important;justify-content:center;font-weight:700;font-size:clamp(22px,5.5vw,30px)!important;line-height:1.6;margin:4px 0 8px;color:var(--gold-d,var(--rose-700,#96763f))}.invite-family::before,.invite-family::after{display:none!important}.is-long p{font-size:clamp(18px,4.6vw,24px)!important}.yt-mini{position:fixed;left:0;bottom:0;width:200px;height:200px;opacity:0;pointer-events:none;z-index:-1}.yt-mini iframe{width:200px;height:200px}.yt-btn{position:fixed;z-index:9999;bottom:14px;inset-inline-start:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.92);color:#2c2724;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)}.yt-btn.off{opacity:.55;text-decoration:line-through}.invite-bad{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#fff;color:#2c2724;text-align:center;padding:30px;font-size:24px;line-height:2}';
+    document.head.appendChild(st);
+    if (invalid) {
+      var m = document.createElement('div'); m.className = 'invite-bad';
+      m.innerHTML = '<div>هذا الرابط غير صالح أو ناقص.<br>تأكد من نسخه كاملاً.</div>'; document.body.appendChild(m);
+      document.documentElement.classList.remove('is-locked');
+    }
+    if (data && data.yt) youtubeMusic(data.yt);
+    if (data && !data.w) { var s = document.getElementById('rsvp-section'); if (s) s.remove(); }
+    if (data && data.f) {                          // optional family / host line, e.g. «أفراح آل عياش»
+      ['.veil__kicker', '.kicker', '.invite-kicker'].forEach(function (sel) {
+        var k = document.querySelector(sel); if (!k) return;
+        var p = document.createElement('p'); p.className = k.className + ' invite-family';
+        if (k.getAttribute('style')) p.setAttribute('style', k.getAttribute('style'));
+        p.textContent = data.f; k.parentNode.insertBefore(p, k.nextSibling);
+      });
+    }
+    if (data && data.t) {                          // optional custom invitation text
+      var root = document.getElementById('message-text');
+      if (root) {
+        var ps = root.querySelectorAll('p'); ps[0].textContent = data.t;
+        var acc = root.querySelector('.message__accent'); if (acc) acc.remove();
+        data.t.length > 220 && root.classList.add('is-long');
+      }
+    }
+  });
+})();
