@@ -29,7 +29,7 @@
 
     // Telegram bot: every RSVP is sent to this chat. NOTE: anything in this file is
     // public once the site is online, so anyone can read the token.
-    telegram: { token: '9018743635:AAEmN2BKbuholXo8yWaZIYIORAdPTaQqV9k', chatId: '5584780867' },
+    telegram: null,
 
     // Optional: URL of a backend that accepts the RSVP as a JSON POST
     // (e.g. a Google Apps Script web app). Empty = responses stay on the device.

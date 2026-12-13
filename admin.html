@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ليلتنا | صمّم دعوة زفافك الإلكترونية</title>
+  <meta name="description" content="اختر قالبك، اكتب اسميكما وموعد الحفل، واحصل فوراً على رابط دعوة خاص بكما.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="store.css">
+</head>
+<body>
+  <header class="top">
+    <p class="top__brand">ليلتنا</p>
+    <h1>دعوة زفافك الإلكترونية<br>في دقيقتين</h1>
+    <p class="top__sub">اختر القالب، اكتب الأسماء وموعد الحفل، وبيطلع لك رابط خاص فيك. شاركه مع مدعويك على واتساب.</p>
+  </header>
+
+  <main class="wrap">
+    <!-- 1. templates -->
+    <section class="step">
+      <h2><b>1</b> اختر القالب</h2>
+      <div class="tpl" role="radiogroup" aria-label="القالب">
+        <label class="tpl__card">
+          <input type="radio" name="tpl" value="white" checked>
+          <span class="tpl__img"><img src="thumb-white.jpg" alt="معاينة القالب الأبيض" loading="lazy"></span>
+          <span class="tpl__name">الأبيض الأنيق</span>
+          <span class="tpl__desc">ورد أبيض وذهبي هادئ</span>
+          <a class="tpl__view" href="white.html" target="_blank" rel="noopener">معاينة كاملة</a>
+        </label>
+        <label class="tpl__card">
+          <input type="radio" name="tpl" value="pink">
+          <span class="tpl__img"><img src="thumb-pink.jpg" alt="معاينة القالب الوردي" loading="lazy"></span>
+          <span class="tpl__name">الوردي الملكي</span>
+          <span class="tpl__desc">ستارة وظرف وختم، بأجواء الحكايات</span>
+          <a class="tpl__view" href="pink.html" target="_blank" rel="noopener">معاينة كاملة</a>
+        </label>
+      </div>
+    </section>
+
+    <!-- 2. details -->
+    <section class="step">
+      <h2><b>2</b> بيانات الحفل</h2>
+      <form id="f" class="form" novalidate>
+        <div class="row">
+          <div class="field"><label for="g">اسم العريس</label><input id="g" maxlength="30" placeholder="مثال: محمد" autocomplete="off"><p class="err" id="e-g"></p></div>
+          <div class="field"><label for="b">اسم العروس</label><input id="b" maxlength="30" placeholder="مثال: سارة" autocomplete="off"><p class="err" id="e-b"></p></div>
+        </div>
+        <div class="field"><label for="f2">عنوان الدعوة <small>(اختياري)</small></label><input id="f2" maxlength="40" placeholder="مثال: أفراح آل عياش"><p class="hint">بيظهر فوق أسماء العرسان. تقدر تكتب اسم العائلة أو أي عنوان بدك.</p></div>
+        <div class="row">
+          <div class="field"><label for="date">تاريخ الحفل</label><input id="date" type="date"><p class="err" id="e-date"></p></div>
+          <div class="field"><label for="time">الوقت</label><input id="time" type="time" value="16:00"><p class="err" id="e-time"></p></div>
+        </div>
+        <div class="field"><label for="v">المكان</label><input id="v" maxlength="60" placeholder="مثال: صالة الجزيرة، غزة" autocomplete="off"><p class="err" id="e-v"></p></div>
+        <div class="field">
+          <label for="mode">استلام ردود الحضور</label>
+          <select id="mode"><option value="wa">على واتساب</option><option value="tg">على بوت تيليجرام</option><option value="none">بدون (بيختفي نموذج التأكيد)</option></select>
+        </div>
+        <div class="field" id="box-wa">
+          <label for="w">رقم واتساب الزبون</label>
+          <input id="w" inputmode="tel" dir="ltr" placeholder="970599123456" autocomplete="off">
+          <p class="hint">بالصيغة الدولية بدون + أو أصفار. كل ضيف بيضغط زر بيرسل رده لهالرقم.</p>
+          <p class="err" id="e-w"></p>
+        </div>
+        <div id="box-tg" hidden>
+          <div class="field">
+            <label for="bt">توكن البوت</label>
+            <input id="bt" dir="ltr" placeholder="123456789:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+            <p class="err" id="e-bt"></p>
+          </div>
+          <div class="field">
+            <label for="bc">آيدي حساب الزبون (Chat ID)</label>
+            <input id="bc" inputmode="numeric" dir="ltr" placeholder="5584780867" autocomplete="off">
+            <p class="hint">التوكن من @BotFather، والآيدي من @userinfobot. لازم الزبون يرسل /start للبوت مرة. تنبيه: التوكن بيصير جزء من رابط الدعوة، فاستعمل بوت مخصص لهالزبون بس.</p>
+            <p class="err" id="e-bc"></p>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="cr" checked><span>أضف سطر «لطلب تصميم دعوة مثل هذه، تواصل معي على واتساب» بآخر الدعوة</span></label>
+        <div class="field"><label for="t">نص الدعوة <small>(اختياري)</small></label><textarea id="t" maxlength="400" rows="4" placeholder="اكتب كلمتك للمدعوين. لو تركته فاضي، بنكتب لك نصًا جاهزًا."></textarea></div>
+        <div class="field" id="up-box" hidden>
+          <label>أغنية من جوالك <small>(اختياري)</small></label>
+          <input type="file" id="up" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" hidden>
+          <button type="button" class="btn btn--line" id="up-btn">اختر أغنية من جوالك</button>
+          <div class="bar" id="bar" hidden><i id="bar-i"></i></div>
+          <p class="hint" id="up-msg">الصيغ المدعومة: MP3 وM4A وغيرها. الحد الأقصى <span id="up-max">12</span> ميجا. تأكد إن عندك حق استخدام الأغنية.</p>
+          <p class="err" id="e-up"></p>
+        </div>
+        <div class="field">
+          <label for="s">رابط أغنيتك <small>(اختياري)</small></label>
+          <input id="s" inputmode="url" dir="ltr" placeholder="https://.../song.mp3" autocomplete="off">
+          <p class="hint">الموقع ما بيرفع ملفات. حط رابط أغنية من يوتيوب (بتشتغل بدون ما يبان الفيديو، وبيظهر زر ♪ صغير للإيقاف)، أو رابط ملف صوت من Dropbox أو Google Drive. بعض فيديوهات يوتيوب بتمنع التضمين. تأكد إن عندك حق استخدام الأغنية.</p>
+          <p class="err" id="e-s"></p>
+        </div>
+        <label class="check"><input type="checkbox" id="mu"><span>أو شغّل أغنية القالب الجاهزة <small>(بتشتغل فقط لو ما حطيت رابط)</small></span></label>
+        <button type="submit" class="btn">أنشئ دعوتي</button>
+      </form>
+    </section>
+
+    <!-- 3. result -->
+    <section class="step result" id="result" hidden aria-live="polite">
+      <h2><b>3</b> دعوتك جاهزة</h2>
+      <p class="result__note">هذا رابطك الخاص. ما في أي قائمة بتعرض الدعوات، فما حدا بيشوفه إلا اللي بتعطيه الرابط.</p>
+      <div class="link"><input id="out" readonly dir="ltr" aria-label="رابط الدعوة"></div>
+      <div class="actions">
+        <a class="btn" id="open" target="_blank" rel="noopener">افتح الدعوة</a>
+        <button type="button" class="btn btn--line" id="copy">انسخ الرابط</button>
+        <a class="btn btn--line" id="share" target="_blank" rel="noopener">شاركه على واتساب</a>
+      </div>
+      <p class="result__tip">احفظ الرابط. لو بدك تعدّل شي، أنشئ دعوة جديدة بنفس الخطوات.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>للاستفسار أو لتصميم خاص: <a href="https://wa.me/970598893107" target="_blank" rel="noopener noreferrer">تواصل معنا على واتساب</a></p>
+  </footer>
+  <script src="store-config.js"></script>
+  <script src="store.js"></script>
+</body>
+</html>

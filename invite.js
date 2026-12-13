@@ -27,6 +27,9 @@
         w: String(raw.w || '').replace(/\D/g, ''), mu: raw.mu ? 1 : 0,
         s: /^https:\/\/[^\s<>"']{4,400}$/.test(String(raw.s || '')) ? String(raw.s) : '',
         yt: /^[\w-]{11}$/.test(String(raw.yt || '')) ? String(raw.yt) : '',
+        bt: /^\d{6,12}:[A-Za-z0-9_-]{30,50}$/.test(String(raw.bt || '')) ? String(raw.bt) : '',
+        bc: /^-?\d{4,15}$/.test(String(raw.bc || '')) ? String(raw.bc) : '',
+        cr: raw.cr ? 1 : 0,
         f: str(raw.f, 40), t: String(raw.t == null ? '' : raw.t).replace(/[\u0000-\u0008\u000b-\u001f<>]/g, '').trim().slice(0, 400)
       };
       var okDate = d.y && d.m && d.d && new Date(Date.UTC(d.y, d.m - 1, d.d)).getUTCDate() === d.d;
@@ -52,7 +55,8 @@
       C.date = { year: data.y, month: data.m, day: data.d };
       C.time = { hour: data.h, minute: data.i };
       C.displayTime = arabicTime(data.h, data.i); C.displayDate = null;
-      C.telegram = null; C.rsvpEndpoint = '';          // customer pages never use the owner's bot
+      C.telegram = (data.bt && data.bc) ? { token: data.bt, chatId: data.bc } : null;   // the customer's own bot, never the owner's
+      C.rsvpEndpoint = '';
       if (data.yt) C.music = { src: '', volume: 0 };
       else if (data.s) C.music = { src: data.s, volume: 0.55 };
       else if (!data.mu) C.music = { src: '', volume: 0 };
@@ -99,7 +103,8 @@
       document.documentElement.classList.remove('is-locked');
     }
     if (data && data.yt) youtubeMusic(data.yt);
-    if (data && !data.w) { var s = document.getElementById('rsvp-section'); if (s) s.remove(); }
+    if (data && !data.w && !(data.bt && data.bc)) { var s = document.getElementById('rsvp-section'); if (s) s.remove(); }
+    if (data && !data.cr) document.querySelectorAll('.footer__credit').forEach(function (e) { e.remove(); });
     if (data && data.f) {                          // optional family / host line, e.g. «أفراح آل عياش»
       ['.veil__kicker', '.kicker', '.invite-kicker'].forEach(function (sel) {
         var k = document.querySelector(sel); if (!k) return;

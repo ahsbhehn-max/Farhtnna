@@ -56,7 +56,8 @@
   $('#f').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var g = $('#g').value.trim(), b = $('#b').value.trim(), v = $('#v').value.trim();
-    var date = $('#date').value, time = $('#time').value, w = $('#w').value.replace(/\D/g, '');
+    var date = $('#date').value, time = $('#time').value, mode = $('#mode').value;
+    var w = $('#w').value.replace(/\D/g, ''), bt = $('#bt').value.trim(), bc = $('#bc').value.trim();
     var ok = true, first = null;
     function chk(id, cond, msg) { var r = err(id, cond ? '' : msg); if (!r && !first) first = $('#' + id); ok = ok && r; }
     chk('g', g.length >= 2, 'اكتب اسم العريس');
@@ -64,13 +65,16 @@
     chk('date', !!date, 'اختر تاريخ الحفل');
     chk('time', !!time, 'اختر وقت الحفل');
     chk('v', v.length >= 2, 'اكتب مكان الحفل');
-    chk('w', !w || (w.length >= 8 && w.length <= 15), 'الرقم غير صحيح، اكتبه بالصيغة الدولية مثل 970599123456');
+    if (mode === 'wa') chk('w', w.length >= 8 && w.length <= 15, 'اكتب رقم واتساب بالصيغة الدولية مثل 970599123456');
+    if (mode === 'tg') { chk('bt', /^\d{6,12}:[A-Za-z0-9_-]{30,50}$/.test(bt), 'التوكن غير صحيح، انسخه كاملاً من BotFather'); chk('bc', /^-?\d{4,15}$/.test(bc), 'الآيدي أرقام فقط'); }
     var yt = ytId($('#s').value), song = yt ? '' : songUrl($('#s').value); chk('s', song !== null, 'الرابط غير صحيح، لازم يبدأ بـ https://');
     if (!ok) { first && first.focus(); return; }
 
     var dp = date.split('-'), tp = time.split(':');
-    var payload = { g: g, b: b, v: v, y: +dp[0], m: +dp[1], d: +dp[2], h: +tp[0], i: +tp[1], w: w, mu: $('#mu').checked ? 1 : 0 };
+    var payload = { g: g, b: b, v: v, y: +dp[0], m: +dp[1], d: +dp[2], h: +tp[0], i: +tp[1], mu: $('#mu').checked ? 1 : 0 };
     var fam = $('#f2').value.trim(), txt = $('#t').value.trim();
+    payload.cr = $('#cr').checked ? 1 : 0;
+    if (mode === 'wa') payload.w = w; if (mode === 'tg') { payload.bt = bt; payload.bc = bc; }
     if (yt) payload.yt = yt; else if (song) payload.s = song;
     if (fam) payload.f = fam; if (txt) payload.t = txt;
     var tpl = document.querySelector('input[name=tpl]:checked').value;
@@ -79,7 +83,7 @@
     $('#share').href = 'https://wa.me/?text=' + encodeURIComponent('يسعدنا دعوتكم لحضور زفافنا 💍\n' + url.href);
     var r = $('#result'); r.hidden = false; r.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  ['g','b','date','time','v','w','s'].forEach(function (id) { $('#' + id).addEventListener('input', function () { err(id, ''); }); });
+  ['g','b','date','time','v','w','s','bt','bc'].forEach(function (id) { $('#' + id).addEventListener('input', function () { err(id, ''); }); });
   /* ---- optional song upload (Supabase Storage) ---- */
   var CFG = window.STORE_CONFIG || {};
   if (CFG.supabaseUrl && CFG.anonKey) {
@@ -111,6 +115,7 @@
       xhr.send(f);
     });
   }
+  $('#mode').addEventListener('change', function () { $('#box-wa').hidden = this.value !== 'wa'; $('#box-tg').hidden = this.value !== 'tg'; });
   $('#copy').addEventListener('click', function () {
     var i = $('#out'); i.select();
     var done = function () { $('#copy').textContent = 'تم النسخ ✓'; setTimeout(function () { $('#copy').textContent = 'انسخ الرابط'; }, 2000); };
