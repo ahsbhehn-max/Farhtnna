@@ -61,4 +61,6 @@ html.locked .top, html.locked .wrap, html.locked .foot { display: none; }
 .gate__box input { width: 100%; border: 0; border-bottom: 1px solid var(--ink); padding: 10px 2px; font-size: 22px; text-align: center; outline: none; background: transparent; }
 .gate__box input:focus { border-bottom-color: var(--gold); }
 .field select { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--ink); padding: 8px 2px; font-size: 21px; border-radius: 0; outline: none; }
-#box-tg { display: grid; gap: 20px; } #box-tg[hidden], #box-wa[hidden] { display: none; }
+#box-tg { display: none; gap: 20px; } #box-wa { display: grid; gap: 2px; }
+#f:has(#mode option[value=tg]:checked) #box-tg { display: grid; }
+#f:not(:has(#mode option[value=wa]:checked)) #box-wa { display: none; }

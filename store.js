@@ -115,7 +115,6 @@
       xhr.send(f);
     });
   }
-  $('#mode').addEventListener('change', function () { $('#box-wa').hidden = this.value !== 'wa'; $('#box-tg').hidden = this.value !== 'tg'; });
   $('#copy').addEventListener('click', function () {
     var i = $('#out'); i.select();
     var done = function () { $('#copy').textContent = 'تم النسخ ✓'; setTimeout(function () { $('#copy').textContent = 'انسخ الرابط'; }, 2000); };

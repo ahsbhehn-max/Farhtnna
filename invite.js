@@ -64,7 +64,8 @@
     afterRsvp: function (r, C) {
       if (!data || !data.w) return;
       var box = document.getElementById('rsvp-confirm'); if (!box || box.querySelector('.invite-wa')) return;
-      var msg = (r.attending ? '✅ تأكيد حضور' : '❌ اعتذار عن الحضور') + '\nالاسم: ' + r.name + '\nزفاف ' + C.groom + ' و' + C.bride;
+      var msg = 'السلام عليكم ورحمة الله 🤍\nألف ألف مبروك ' + C.groom + ' و' + C.bride + '، الله يتمم لكما على خير ويبارك لكما ويبارك عليكما ويجمع بينكما في خير. 🎉\n\n' +
+        (r.attending ? '✅ يسعدني تأكيد حضوري بإذن الله.' : '❌ أعتذر عن عدم الحضور، وأتمنى لكما ليلة عمر سعيدة.') + '\nالاسم: ' + r.name;
       var a = document.createElement('a'); a.className = 'invite-wa'; a.target = '_blank'; a.rel = 'noopener noreferrer';
       a.href = 'https://wa.me/' + data.w + '?text=' + encodeURIComponent(msg); a.textContent = 'أرسل ردّك لأصحاب الدعوة عبر واتساب';
       box.appendChild(a);
