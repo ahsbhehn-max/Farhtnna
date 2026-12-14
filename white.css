@@ -65,8 +65,8 @@ html.fonts-ready .veil__inner { opacity: 1; transform: none; }
 .bismillah { font-size: 20px; color: var(--soft); }
 .kicker { display: flex; align-items: center; gap: 12px; font-size: 20px; color: var(--gold-d); margin: 6px 0 4px; }
 .kicker i { width: 34px; height: 1px; background: var(--gold); opacity: .7; }
-.names { display: grid; justify-items: center; font-size: clamp(54px, 16vw, 92px); font-weight: 700; line-height: 1.25; }
-.names b { color: var(--gold); font-weight: 400; font-size: .5em; line-height: 1; margin: 2px 0; }
+.names { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .28em; font-size: clamp(46px, 13.5vw, 76px); font-weight: 700; line-height: 1.55; padding-top: .15em; }
+.names b { color: var(--gold); font-weight: 400; font-size: .5em; line-height: 1; margin: 0; }
 .hero__date { margin-top: 14px; font-size: 22px; padding: 6px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 250px; }
 .hero__place { color: var(--soft); font-size: 19px; margin-top: 8px; }
 
@@ -227,3 +227,45 @@ html.fonts-ready .veil__inner { opacity: 1; transform: none; }
 @keyframes sealfloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @media (min-width: 900px) { .arch { width: clamp(340px, 30vw, 440px); } .rsvp__photo { width: 100%; aspect-ratio: 3 / 4; } }
 .band { height: clamp(210px, 34vw, 340px); }
+
+.hero .invite-family{margin:6px 0 18px!important;line-height:1.7!important}
+.hero__text{gap:0}
+
+img.seal{object-fit:contain;mix-blend-mode:multiply}
+.sealwrap{width:min(62vw,250px);height:min(62vw,250px)}
+.sealwrap--sm{width:130px;height:130px}
+.ring{width:min(76vw,340px)}
+.rsvp__photo img{object-fit:contain}
+
+.section--message{background:#fff;padding-top:64px}
+.topline{display:grid;justify-items:center;margin-bottom:18px}
+.topline .bismillah{font-size:22px}
+.hero{background:var(--ivory);min-height:0;padding-top:60px}
+.hero img{mix-blend-mode:multiply}
+
+.hero__accent{color:var(--gold-d,#96763f);font-size:22px;font-weight:700;margin:-6px 0 6px;text-align:center}
+
+/* animated border around the couple's section */
+main.page > section{position:relative}
+.orn-div{position:absolute;top:0;left:0;right:0;height:36px;transform:translateY(-50%);z-index:5;pointer-events:none;display:flex;align-items:center;direction:ltr}
+.orn-div .ln{flex:1;height:1px;position:relative;background:linear-gradient(90deg,#b8975a,#d9c08a 70%,#b8975a);transform:scaleX(0);transition:transform 1.6s cubic-bezier(.22,.7,.2,1) .15s;overflow:visible}
+.orn-div .ln.l{transform-origin:100% 50%}.orn-div .ln.r{transform-origin:0 50%}
+.orn-div .ln::after{content:"";position:absolute;left:0;right:0;top:5px;height:1px;background:linear-gradient(90deg,transparent,#b8975a 40%,#b8975a 60%,transparent);opacity:.55}
+.orn-div .ln::before{content:"";position:absolute;top:-2px;width:60px;height:5px;border-radius:5px;background:radial-gradient(closest-side,rgba(255,244,205,.95),transparent);opacity:0}
+.orn-div.in .ln{transform:scaleX(1)}
+.orn-div.in .ln.l::before{animation:shine-l 4.5s ease-in-out 1.8s infinite}
+.orn-div.in .ln.r::before{animation:shine-r 4.5s ease-in-out 1.8s infinite}
+@keyframes shine-l{0%{right:0;opacity:0}15%{opacity:1}60%{right:100%;opacity:0}100%{right:100%;opacity:0}}
+@keyframes shine-r{0%{left:0;opacity:0}15%{opacity:1}60%{left:100%;opacity:0}100%{left:100%;opacity:0}}
+.orn-div .mid{width:76px;height:36px;flex:none;margin:0 6px;opacity:0;transform:scale(.2) rotate(-120deg);transition:opacity .8s ease .1s,transform 1.4s cubic-bezier(.34,1.56,.64,1) .1s}
+.orn-div.in .mid{opacity:1;transform:none;animation:breathe 4s ease-in-out 1.6s infinite}
+@keyframes breathe{50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.orn-div .ln,.orn-div .mid{transition:none;transform:none;opacity:1}.orn-div .ln::before{display:none}}
+/* centred names between the two sentences */
+.hero{gap:0}
+.hero > * + *{margin-top:24px}
+.hero .invite-parents{margin:0}
+.hero .invite-parents + .names, .hero .names{margin-top:18px;padding:0;line-height:1.3}
+.hero .names + .hero__accent{margin-top:18px}
+.hero__accent,.message,.invite-parents{overflow-wrap:anywhere;text-wrap:balance;max-width:100%}
+.orn-div{overflow:hidden}main.page > section{overflow-x:clip}

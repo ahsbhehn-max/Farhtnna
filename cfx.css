@@ -1,0 +1,13 @@
+.cfx-wrap{position:relative}
+.cfx-target{opacity:0;transform:translateY(38px) scale(.9);filter:blur(7px)}
+.cfx-in .cfx-target{animation:cfxIn 1.6s cubic-bezier(.22,.7,.2,1) forwards,cfxFloat 6s ease-in-out 1.7s infinite alternate}
+@keyframes cfxIn{to{opacity:1;transform:none;filter:none}}
+@keyframes cfxFloat{from{transform:translateY(0) rotate(0)}to{transform:translateY(-9px) rotate(.5deg)}}
+.cfx-wrap::before{content:"";position:absolute;left:10%;right:10%;top:12%;bottom:6%;border-radius:50%;background:radial-gradient(closest-side,var(--cfx-glow,rgba(201,139,151,.28)),transparent);opacity:0;pointer-events:none}
+.cfx-in::before{animation:cfxGlow 4.5s ease-in-out 1s infinite}
+@keyframes cfxGlow{0%,100%{opacity:.15;transform:scale(.92)}50%{opacity:.9;transform:scale(1.08)}}
+.cfx-hearts{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:3}
+.cfx-hearts i{position:absolute;left:var(--x);bottom:30%;font-style:normal;font-size:calc(17px*var(--s));color:var(--cfx-heart,#c2415f);opacity:0}
+.cfx-hearts i:nth-child(3n){color:#d9a441}
+.cfx-in .cfx-hearts i{animation:cfxHeart var(--t) ease-out var(--d) infinite}
+@keyframes cfxHeart{0%{opacity:0;transform:translateY(0) scale(.4)}15%{opacity:.95}100%{opacity:0;transform:translateY(-150px) translateX(14px) scale(1.1) rotate(14deg)}}

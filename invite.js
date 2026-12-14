@@ -30,7 +30,7 @@
         bt: /^\d{6,12}:[A-Za-z0-9_-]{30,50}$/.test(String(raw.bt || '')) ? String(raw.bt) : '',
         bc: /^-?\d{4,15}$/.test(String(raw.bc || '')) ? String(raw.bc) : '',
         cr: raw.cr ? 1 : 0,
-        f: str(raw.f, 40), t: String(raw.t == null ? '' : raw.t).replace(/[\u0000-\u0008\u000b-\u001f<>]/g, '').trim().slice(0, 400)
+        f: str(raw.f, 40), gf: str(raw.gf, 40), bf: str(raw.bf, 40), a: str(raw.a, 90), t: String(raw.t == null ? '' : raw.t).replace(/[\u0000-\u0008\u000b-\u001f<>]/g, '').trim().slice(0, 400)
       };
       var okDate = d.y && d.m && d.d && new Date(Date.UTC(d.y, d.m - 1, d.d)).getUTCDate() === d.d;
       if (!d.g || !d.b || !d.v || !okDate || d.h == null || d.i == null) throw new Error('bad');
@@ -96,7 +96,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     var st = document.createElement('style');
-    st.textContent = '.invite-wa{display:inline-block;margin-top:18px;padding:12px 26px;border-radius:999px;background:#3b2a30;color:#fff;text-decoration:none;font-size:19px}.invite-wa:hover{opacity:.9}.invite-family{display:block!important;justify-content:center;font-weight:700;font-size:clamp(22px,5.5vw,30px)!important;line-height:1.6;margin:4px 0 8px;color:var(--gold-d,var(--rose-700,#96763f))}.invite-family::before,.invite-family::after{display:none!important}.is-long p{font-size:clamp(18px,4.6vw,24px)!important}.yt-mini{position:fixed;left:0;bottom:0;width:200px;height:200px;opacity:0;pointer-events:none;z-index:-1}.yt-mini iframe{width:200px;height:200px}.yt-btn{position:fixed;z-index:9999;bottom:14px;inset-inline-start:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.92);color:#2c2724;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)}.yt-btn.off{opacity:.55;text-decoration:line-through}.invite-bad{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#fff;color:#2c2724;text-align:center;padding:30px;font-size:24px;line-height:2}';
+    st.textContent = '.invite-wa{display:inline-block;margin-top:18px;padding:12px 26px;border-radius:999px;background:#3b2a30;color:#fff;text-decoration:none;font-size:19px}.invite-wa:hover{opacity:.9}.invite-family{display:block!important;justify-content:center;font-weight:700;font-size:clamp(22px,5.5vw,30px)!important;line-height:1.6;margin:4px 0 8px;color:var(--gold-d,var(--rose-700,#96763f))}.invite-family::before,.invite-family::after{display:none!important}.is-long p{font-size:clamp(18px,4.6vw,24px)!important}.yt-mini{position:fixed;left:0;bottom:0;width:200px;height:200px;opacity:0;pointer-events:none;z-index:-1}.yt-mini iframe{width:200px;height:200px}.yt-btn{position:fixed;z-index:9999;bottom:14px;inset-inline-start:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.92);color:#2c2724;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)}.yt-btn.off{opacity:.55;text-decoration:line-through}.invite-parents{margin:6px auto 10px;max-width:340px;text-align:center;font-size:18px;line-height:1.8;color:inherit}.invite-parents p{margin:4px 0}.invite-parents b{color:var(--gold-d,var(--rose-700,#96763f))}.invite-bad{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#fff;color:#2c2724;text-align:center;padding:30px;font-size:24px;line-height:2}';
     document.head.appendChild(st);
     if (invalid) {
       var m = document.createElement('div'); m.className = 'invite-bad';
@@ -114,11 +114,27 @@
         p.textContent = data.f; k.parentNode.insertBefore(p, k.nextSibling);
       });
     }
+    var pd = data || (invalid ? null : { g: 'محمد', b: 'سارة', gf: 'محمد محمود', bf: 'خالد طه' });   // demo pages show an example
+    if (pd && (pd.gf || pd.bf)) {            // optional fathers' names
+      var mt = document.querySelector('.hero .names, #hero .names, h1.names') || document.querySelector('.kicker, .invite-kicker');
+      if (mt && !document.querySelector('.invite-parents')) {
+        var box = document.createElement('div'); box.className = 'invite-parents ' + mt.className.replace(/\b(invite-)?kicker\b|\bnames\b/g, '').trim(); if (mt.getAttribute('style')) box.setAttribute('style', mt.getAttribute('style'));
+        var p1 = document.createElement('p'); p1.appendChild(document.createTextNode('يتشرف '));
+        function who(role, name) {
+          p1.appendChild(document.createTextNode(role + ' ')); var x = document.createElement('b'); x.textContent = 'السيد ' + name; p1.appendChild(x);
+        }
+        if (pd.gf) who('والد العريس', pd.gf);
+        if (pd.gf && pd.bf) p1.appendChild(document.createTextNode(' و'));
+        if (pd.bf) who('والد العروس', pd.bf);
+        p1.appendChild(document.createTextNode(' بدعوتكم لحضور حفل زفاف')); box.appendChild(p1);
+        mt.parentNode.insertBefore(box, mt.classList.contains('names') ? mt : mt.nextSibling);
+      }
+    }
+    if (data && data.a) { var ac = document.querySelector('.message__accent'); if (ac) ac.textContent = data.a; }
     if (data && data.t) {                          // optional custom invitation text
       var root = document.getElementById('message-text');
       if (root) {
         var ps = root.querySelectorAll('p'); ps[0].textContent = data.t;
-        var acc = root.querySelector('.message__accent'); if (acc) acc.remove();
         data.t.length > 220 && root.classList.add('is-long');
       }
     }

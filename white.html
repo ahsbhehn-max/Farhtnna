@@ -9,8 +9,9 @@
   <meta property="og:title" content="ليلتنا | دعوة زفاف محمد وسارة">
   <meta property="og:description" content="يسعدنا دعوتكم لمشاركتنا أجمل لحظات العمر">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="white.css">
+  <link rel="stylesheet" href="white.css?v=8">
   <noscript><style>#veil{display:none!important}.reveal,.hero__in{opacity:1!important;transform:none!important}html{overflow:auto!important}</style></noscript>
+  <link rel="stylesheet" href="cfx.css?v=1">
 </head>
 <body>
 
@@ -18,11 +19,7 @@
   <div class="veil" id="veil">
     <div class="veil__frame" aria-hidden="true"></div>
     <div class="veil__inner">
-      <div class="sealwrap"><svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d7bb82"/><stop offset=".5" stop-color="#b3925a"/><stop offset="1" stop-color="#8f6f3a"/></linearGradient></defs>
-        <circle cx="60" cy="60" r="56" fill="none" stroke="url(#gold)" stroke-width="1.2"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#gold)" stroke-width=".6" stroke-dasharray="1.5 3.2"/>
-        <circle cx="48" cy="70" r="17" fill="none" stroke="url(#gold)" stroke-width="2.4"/><circle cx="72" cy="70" r="17" fill="none" stroke="url(#gold)" stroke-width="2.4"/>
-        <path d="M60 46c-1.6-4.2-8-5.4-10.6-1.6-2.4 3.6.2 7.6 10.6 14.4 10.4-6.8 13-10.8 10.6-14.4C68 40.6 61.6 41.8 60 46Z" fill="url(#gold)"/>
-        <g fill="url(#gold)"><path d="M60 14l1.8 4.2L66 20l-4.2 1.8L60 26l-1.8-4.2L54 20l4.2-1.8z"/><circle cx="30" cy="34" r="1.6"/><circle cx="90" cy="34" r="1.6"/><circle cx="22" cy="60" r="1.2"/><circle cx="98" cy="60" r="1.2"/></g></svg></div>
+      <div class="sealwrap"><img class="seal" src="seal-wreath.jpg" alt="" aria-hidden="true"></div>
       <p class="veil__kicker">دعوة فرح</p>
       <p class="veil__names"><span data-bind="groom">محمد</span> <b>&amp;</b> <span data-bind="bride">سارة</span></p>
       <button type="button" class="veil__btn" id="veil-btn"><span>افتح الدعوة</span></button>
@@ -31,23 +28,32 @@
 
   <main id="invitation" class="page">
 
+    <section class="section section--message" id="message">
+      <div class="topline">
+        <p class="bismillah hero__in" style="--d:.1s">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ</p>
+        <p class="kicker hero__in" style="--d:.25s"><i></i>دعوة فرح<i></i></p>
+      </div>
+      <div class="message" id="message-text">
+        <p>بقلوبٍ يملؤها الحب والفرح، وبأجمل الأمنيات، يسعدنا دعوتكم لمشاركتنا أجمل لحظات العمر، في ليلة ننتظرها بكل شوق، لتكتمل سعادتنا بوجودكم معنا.</p>
+      </div>
+    </section>
+
     <!-- ===== HERO ===== -->
     <section class="hero" id="hero">
       <div class="hero__text">
-        <p class="bismillah hero__in" style="--d:.1s">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ</p>
-        <p class="kicker hero__in" style="--d:.25s"><i></i>دعوة فرح<i></i></p>
         <h1 class="names hero__in" style="--d:.4s">
           <span data-bind="groom">محمد</span>
           <b>&amp;</b>
           <span data-bind="bride">سارة</span>
         </h1>
+          <p class="message__accent hero__accent hero__in" style="--d:.5s">حضوركم فرحتنا، ومشاركتكم أجمل ذكرياتنا</p>
         <p class="hero__date hero__in" style="--d:.6s"><span data-bind="displayDate">الثلاثاء 15 ديسمبر 2026</span></p>
         <p class="hero__place hero__in" style="--d:.7s" data-bind="venue">صالة الجزيرة</p>
       </div>
 
       <figure class="arch hero__in" style="--d:.2s">
         <div class="photo arch__photo">
-          <img data-photo src="hero.jpg" alt="باقة ورد أبيض" decoding="async">
+          <img data-photo src="hero2.jpg" alt="باقة ورد أبيض" decoding="async">
         </div>
         <span class="arch__line" aria-hidden="true"></span>
       </figure>
@@ -56,16 +62,6 @@
     </section>
 
     <!-- ===== MESSAGE ===== -->
-    <section class="section section--message" id="message">
-      <div class="photo ring reveal">
-        <img data-photo src="rose.jpg" alt="باقة ورد بيضاء" loading="lazy" decoding="async">
-      </div>
-      <div class="message" id="message-text">
-        <p>بقلوبٍ يملؤها الحب والفرح، وبأجمل الأمنيات، يسعدنا دعوتكم لمشاركتنا أجمل لحظات العمر، في ليلة ننتظرها بكل شوق، لتكتمل سعادتنا بوجودكم معنا.</p>
-        <p class="message__accent">حضوركم فرحتنا، ومشاركتكم أجمل ذكرياتنا.</p>
-        <p class="message__sign">بكل الحب، <span data-bind="groom">محمد</span> و<span data-bind="bride">سارة</span> <span class="emoji" role="img" aria-label="قلب">❤️</span></p>
-      </div>
-    </section>
 
     <!-- ===== COUNTDOWN ===== -->
     <section class="section section--countdown" id="countdown-section">
@@ -82,7 +78,7 @@
 
     <!-- ===== PHOTO BAND ===== -->
     <div class="band photo reveal" aria-hidden="true">
-      <img data-photo src="band.jpg" alt="" loading="lazy" decoding="async">
+      <img data-photo src="band2.jpg" alt="" loading="lazy" decoding="async">
     </div>
 
     <!-- ===== DETAILS ===== -->
@@ -119,7 +115,7 @@
     <section class="section section--rsvp" id="rsvp-section">
       <div class="rsvp">
         <div class="photo rsvp__photo reveal">
-          <img data-photo src="rings.jpg" alt="" loading="lazy" decoding="async">
+          <img data-photo src="rings2.jpg" alt="" loading="lazy" decoding="async">
         </div>
         <div class="rsvp__body">
           <p class="eyebrow reveal">يسعدنا معرفة حضوركم</p>
@@ -149,11 +145,7 @@
     </section>
 
     <footer class="footer">
-      <div class="sealwrap sealwrap--sm"><svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gold2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d7bb82"/><stop offset=".5" stop-color="#b3925a"/><stop offset="1" stop-color="#8f6f3a"/></linearGradient></defs>
-        <circle cx="60" cy="60" r="56" fill="none" stroke="url(#gold2)" stroke-width="1.2"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#gold2)" stroke-width=".6" stroke-dasharray="1.5 3.2"/>
-        <circle cx="48" cy="70" r="17" fill="none" stroke="url(#gold2)" stroke-width="2.4"/><circle cx="72" cy="70" r="17" fill="none" stroke="url(#gold2)" stroke-width="2.4"/>
-        <path d="M60 46c-1.6-4.2-8-5.4-10.6-1.6-2.4 3.6.2 7.6 10.6 14.4 10.4-6.8 13-10.8 10.6-14.4C68 40.6 61.6 41.8 60 46Z" fill="url(#gold2)"/>
-        <g fill="url(#gold2)"><path d="M60 14l1.8 4.2L66 20l-4.2 1.8L60 26l-1.8-4.2L54 20l4.2-1.8z"/><circle cx="30" cy="34" r="1.6"/><circle cx="90" cy="34" r="1.6"/><circle cx="22" cy="60" r="1.2"/><circle cx="98" cy="60" r="1.2"/></g></svg></div>
+      <div class="sealwrap sealwrap--sm"><img class="seal" src="seal-wreath.jpg" alt="" aria-hidden="true"></div>
       <p class="footer__names" data-bind="names">محمد &amp; سارة</p>
       <p class="footer__date" data-bind="displayDate">الثلاثاء 15 ديسمبر 2026</p>
       <p class="footer__credit">لطلب تصميم دعوة مثل هذه، <a href="https://wa.me/970598893107" target="_blank" rel="noopener noreferrer">تواصل معي على واتساب</a></p>
@@ -162,7 +154,8 @@
 
   <audio id="bgm" preload="auto" loop playsinline></audio>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="invite.js?v=3"></script>
-  <script src="white.js"></script>
+  <script src="invite.js?v=10"></script>
+  <script src="couple-fx.js?v=1"></script>
+  <script src="white.js?v=3"></script>
 </body>
 </html>

@@ -9,8 +9,9 @@
   <meta property="og:title" content="ليلتنا | دعوة زفاف محمد وسارة">
   <meta property="og:description" content="يسعدنا دعوتكم لمشاركتنا أجمل لحظات العمر">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="lace.css?v=8">
+  <link rel="stylesheet" href="lace.css?v=17">
   <noscript><style>#veil{display:none!important}.reveal,.hero__in{opacity:1!important;transform:none!important}html{overflow:auto!important}</style></noscript>
+  <link rel="stylesheet" href="cfx.css?v=1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -24,25 +25,30 @@
   <!-- ===== ENVELOPE VEIL ===== -->
   <div class="veil" id="veil">
     <div class="veil__inner">
-      <p class="veil__kicker">دعوة فرح</p>
       <div class="env" id="env">
         <div class="env__card"><svg class="ec__orn" viewBox="0 0 120 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M4 10h40M76 10h40"/><path d="M60 15c-8-5-9-10-5-12 3-1 5 1 5 3 0-2 2-4 5-3 4 2 3 7-5 12Z"/></g></svg><span class="ec__k">دعوة فرح</span><span class="ec__n"><span data-bind="groom">محمد</span> <b>&amp;</b> <span data-bind="bride">سارة</span></span><span class="ec__d" data-bind="shortDate">15 · 12 · 2026</span></div>
         <div class="burst" aria-hidden="true"><i style="--x:8%;--dl:0.1s;--s:1">♥</i><i style="--x:20%;--dl:0.35s;--s:0.7">✦</i><i style="--x:32%;--dl:0.2s;--s:1.1">♥</i><i style="--x:44%;--dl:0.5s;--s:0.8">✦</i><i style="--x:56%;--dl:0.15s;--s:1">♥</i><i style="--x:68%;--dl:0.45s;--s:0.7">✦</i><i style="--x:80%;--dl:0.25s;--s:1.2">♥</i><i style="--x:92%;--dl:0.55s;--s:0.9">✦</i><i style="--x:14%;--dl:0.7s;--s:0.8">♥</i><i style="--x:50%;--dl:0.8s;--s:1.3">♥</i><i style="--x:86%;--dl:0.65s;--s:0.8">♥</i><i style="--x:38%;--dl:0.9s;--s:0.7">✦</i><i style="--x:74%;--dl:0.95s;--s:0.8">✦</i></div>
-        <div class="env__back"></div>
-        <div class="env__front"></div>
-        <div class="env__flap"></div>
-        <button type="button" class="env__seal" id="veil-btn" aria-label="افتح الدعوة">
-          <svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="wax" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#b6284f"/><stop offset=".6" stop-color="#7d1233"/><stop offset="1" stop-color="#560a22"/></radialGradient></defs>
-            <path d="M50 4l8 5 9-2 6 8 9 3 1 10 7 7-3 9 3 9-7 7-1 10-9 3-6 8-9-2-8 5-8-5-9 2-6-8-9-3-1-10-7-7 3-9-3-9 7-7 1-10 9-3 6-8 9 2Z" fill="url(#wax)"/>
-            <circle cx="50" cy="50" r="30" fill="none" stroke="#e8b9c4" stroke-opacity=".55" stroke-width="1.2"/>
-            <path d="M50 66C28 51 36 33 50 43c14-10 22 8 0 23Z" fill="none" stroke="#f2d2da" stroke-width="2.4" stroke-linejoin="round"/></svg>
-        </button>
+        <img class="env__img" src="envelope.webp" alt="" aria-hidden="true">
+        <div class="env__fam"><p class="veil__kicker">دعوة فرح</p></div>
+        <button type="button" class="env__seal" id="veil-btn" aria-label="افتح الدعوة"><span class="seal-glow"></span></button>
       </div>
       <p class="veil__hint">المسوا الختم لفتح الدعوة</p>
     </div>
   </div>
 
   <main id="invitation" class="page">
+
+    <section class="section section--message" id="message">
+      <div class="topline">
+          <p class="bismillah">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ</p>
+          <p class="kicker">دعوة فرح</p>
+      </div>
+      <svg class="swan reveal" viewBox="0 0 200 150" aria-hidden="true"><use href="#swan"/></svg>
+      <p class="eyebrow reveal">بقلوبٍ مليئة بالحب</p>
+      <div class="message" id="message-text">
+        <p>يسعدنا ويشرّفنا أن ندعوكم، مع عائلتينا الكريمتين، لمشاركتنا أجمل لحظات العمر في ليلة ننتظرها بكل شوق، لتكتمل سعادتنا بوجودكم معنا.</p>
+      </div>
+    </section>
 
     <!-- ===== HERO CARD ===== -->
     <section class="hero" id="hero">
@@ -51,9 +57,8 @@
           <svg class="orn orn--t" viewBox="0 0 200 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M100 34c-20 0-40-4-60-14M100 34c20 0 40-4 60-14"/><path d="M60 26c-6-8-2-14 4-14 2 6-2 12-4 14ZM140 26c6-8 2-14-4-14-2 6 2 12 4 14ZM82 31c-4-7 0-11 5-11 1 5-2 9-5 11ZM118 31c4-7 0-11-5-11-1 5 2 9 5 11Z"/><circle cx="100" cy="22" r="5"/><path d="M100 17c-3-5 0-9 0-9s3 4 0 9M95 22c-5 0-8-3-8-3s3-3 8-3M105 22c5 0 8-3 8-3s-3-3-8-3"/></g></svg>
           <svg class="orn orn--b" viewBox="0 0 200 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M100 34c-20 0-40-4-60-14M100 34c20 0 40-4 60-14"/><path d="M60 26c-6-8-2-14 4-14 2 6-2 12-4 14ZM140 26c6-8 2-14-4-14-2 6 2 12 4 14ZM82 31c-4-7 0-11 5-11 1 5-2 9-5 11ZM118 31c4-7 0-11-5-11-1 5 2 9 5 11Z"/><circle cx="100" cy="22" r="5"/><path d="M100 17c-3-5 0-9 0-9s3 4 0 9M95 22c-5 0-8-3-8-3s3-3 8-3M105 22c5 0 8-3 8-3s-3-3-8-3"/></g></svg>
           <span class="dot dot--1"></span><span class="dot dot--2"></span><span class="dot dot--3"></span><span class="dot dot--4"></span>
-          <p class="bismillah">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ</p>
-          <p class="kicker">دعوة فرح</p>
           <h1 class="names"><span data-bind="groom">محمد</span><b>&amp;</b><span data-bind="bride">سارة</span></h1>
+          <p class="message__accent hero__accent">حضوركم فرحتنا، ومشاركتكم أجمل ذكرياتنا</p>
           <p class="hero__date"><span data-bind="shortDate">15 · 12 · 2026</span></p>
           <img class="hall" src="couple.jpg" alt="العروسان" decoding="async">
           <p class="hero__place" data-bind="venue">صالة الجزيرة</p>
@@ -63,15 +68,6 @@
     </section>
 
     <!-- ===== MESSAGE ===== -->
-    <section class="section section--message" id="message">
-      <svg class="swan reveal" viewBox="0 0 200 150" aria-hidden="true"><use href="#swan"/></svg>
-      <p class="eyebrow reveal">بقلوبٍ مليئة بالحب</p>
-      <div class="message" id="message-text">
-        <p>يسعدنا ويشرّفنا أن ندعوكم، مع عائلتينا الكريمتين، لمشاركتنا أجمل لحظات العمر في ليلة ننتظرها بكل شوق، لتكتمل سعادتنا بوجودكم معنا.</p>
-        <p class="message__accent">حضوركم فرحتنا، ومشاركتكم أجمل ذكرياتنا.</p>
-        <p class="message__sign">بكل الحب، <span data-bind="groom">محمد</span> و<span data-bind="bride">سارة</span></p>
-      </div>
-    </section>
 
     <!-- ===== COUNTDOWN (burgundy lace panel) ===== -->
     <section class="panel panel--wine" id="countdown-section">
@@ -138,7 +134,8 @@
   <button type="button" class="snd" id="snd" aria-label="تشغيل أو إيقاف الموسيقى" hidden>♪</button>
   <audio id="bgm" preload="auto" loop playsinline></audio>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="invite.js?v=3"></script>
+  <script src="invite.js?v=10"></script>
+  <script src="couple-fx.js?v=1"></script>
   <script src="lace.js?v=2"></script>
 </body>
 </html>

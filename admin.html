@@ -56,6 +56,10 @@
         </div>
         <div class="field"><label for="f2">عنوان الدعوة <small>(اختياري)</small></label><input id="f2" maxlength="40" placeholder="مثال: أفراح آل عياش"><p class="hint">بيظهر فوق أسماء العرسان. تقدر تكتب اسم العائلة أو أي عنوان بدك.</p></div>
         <div class="row">
+          <div class="field"><label for="gf">اسم والد العريس <small>(اختياري)</small></label><input id="gf" maxlength="40" placeholder="مثال: أحمد عياش" autocomplete="off"></div>
+          <div class="field"><label for="bf">اسم والد العروس <small>(اختياري)</small></label><input id="bf" maxlength="40" placeholder="مثال: خالد النجار" autocomplete="off"></div>
+        </div>
+        <div class="row">
           <div class="field"><label for="date">تاريخ الحفل</label><input id="date" type="date"><p class="err" id="e-date"></p></div>
           <div class="field"><label for="time">الوقت</label><input id="time" type="time" value="16:00"><p class="err" id="e-time"></p></div>
         </div>
@@ -85,6 +89,7 @@
         </div>
         <label class="check"><input type="checkbox" id="cr" checked><span>أضف سطر «لطلب تصميم دعوة مثل هذه، تواصل معي على واتساب» بآخر الدعوة</span></label>
         <div class="field"><label for="t">نص الدعوة <small>(اختياري)</small></label><textarea id="t" maxlength="400" rows="4" placeholder="اكتب كلمتك للمدعوين. لو تركته فاضي، بنكتب لك نصًا جاهزًا."></textarea></div>
+        <div class="field"><label for="ac">الجملة تحت أسماء العرسان <small>(اختياري)</small></label><input id="ac" maxlength="90" placeholder="حضوركم فرحتنا، ومشاركتكم أجمل ذكرياتنا" autocomplete="off"></div>
         <div class="field" id="up-box" hidden>
           <label>أغنية من جوالك <small>(اختياري)</small></label>
           <input type="file" id="up" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" hidden>
@@ -121,7 +126,7 @@
   <footer class="foot">
     <p>للاستفسار أو لتصميم خاص: <a href="https://wa.me/970598893107" target="_blank" rel="noopener noreferrer">تواصل معنا على واتساب</a></p>
   </footer>
-  <script src="store-config.js?v=3"></script>
-  <script src="store.js?v=3"></script>
+  <script src="store-config.js?v=4"></script>
+  <script src="store.js?v=5"></script>
 </body>
 </html>

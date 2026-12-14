@@ -76,7 +76,9 @@
     payload.cr = $('#cr').checked ? 1 : 0;
     if (mode === 'wa') payload.w = w; if (mode === 'tg') { payload.bt = bt; payload.bc = bc; }
     if (yt) payload.yt = yt; else if (song) payload.s = song;
+    var gf = $('#gf').value.trim(), bf = $('#bf').value.trim(); if (gf) payload.gf = gf; if (bf) payload.bf = bf;
     if (fam) payload.f = fam; if (txt) payload.t = txt;
+    var ac = $('#ac').value.trim(); if (ac) payload.a = ac;
     var tpl = document.querySelector('input[name=tpl]:checked').value;
     var url = new URL(tpl + '.html', location.href); url.search = '?d=' + b64url(JSON.stringify(payload)); url.hash = '';
     $('#out').value = url.href; $('#open').href = url.href;

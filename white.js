@@ -334,3 +334,19 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+;(function(){
+  var MID='<svg class="mid" viewBox="0 0 76 36" aria-hidden="true"><g fill="none" stroke="#b8975a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M38 2l13 16-13 16-13-16Z" fill="#fffdf8"/><path d="M38 9l8 9-8 9-8-9Z"/><path d="M25 18c-6 0-10-4-14-8M25 18c-6 0-10 4-14 8M51 18c6 0 10-4 14-8M51 18c6 0 10 4 14 8"/></g><g fill="#b8975a"><circle cx="38" cy="18" r="2.2"/><circle cx="8" cy="18" r="1.8"/><circle cx="68" cy="18" r="1.8"/><circle cx="11" cy="10" r="1.3"/><circle cx="11" cy="26" r="1.3"/><circle cx="65" cy="10" r="1.3"/><circle cx="65" cy="26" r="1.3"/></g></svg>';
+  function ob(){
+    var hero=document.querySelector('main.page > #hero, main.page > .hero'); if(!hero) return;
+    var targets=[hero, hero.nextElementSibling]; // top and bottom border of the couple's section
+    var io='IntersectionObserver' in window ? new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.6}) : null;
+    targets.forEach(function(s){
+      if(!s||s.querySelector(':scope > .orn-div')) return;
+      var d=document.createElement('div'); d.className='orn-div'; d.setAttribute('aria-hidden','true');
+      d.innerHTML='<i class="ln l"></i>'+MID+'<i class="ln r"></i>';
+      s.insertBefore(d,s.firstChild); io?io.observe(d):d.classList.add('in');
+    });
+  }
+  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',ob):ob();
+})();
