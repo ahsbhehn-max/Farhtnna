@@ -26,3 +26,21 @@ anonKey: 'eyJ...',
 5. ارفع الملف المعدّل على GitHub. زر "اختر أغنية من جوالك" بيظهر تلقائيًا بالمتجر.
 
 الـ anon key مفتاح عام بطبيعته ومش سري. الحماية بتجي من سياسة الرفع فقط اللي فوق. المجاني بيعطيك 1 جيجا تخزين، فراقب الاستهلاك من لوحة Supabase.
+
+---
+
+## إضافة: رفع صور القوالب من لوحة الأدمن
+
+شغّل هذا الكود مرة وحدة في **SQL Editor** (نفس طريقة الأغاني):
+
+```sql
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('images', 'images', true, 5242880,
+  array['image/jpeg','image/png','image/webp'])
+on conflict (id) do nothing;
+
+create policy "anyone can upload images" on storage.objects
+  for insert to anon with check (bucket_id = 'images');
+```
+
+الصور بتنضغط تلقائيًا (أقصى 1400 بكسل) قبل الرفع، وبتنحط بالرابط الخاص بكل دعوة. لو ما اخترت صورة بتظهر صورة القالب الأصلية.

@@ -60,7 +60,7 @@
           <h1 class="names"><span data-bind="groom">محمد</span><b>&amp;</b><span data-bind="bride">سارة</span></h1>
           <p class="message__accent hero__accent">حضوركم فرحتنا، ومشاركتكم أجمل ذكرياتنا</p>
           <p class="hero__date"><span data-bind="shortDate">15 · 12 · 2026</span></p>
-          <img class="hall" src="couple.jpg" alt="العروسان" decoding="async">
+          <img data-slot="couple" class="hall" src="couple.jpg" alt="العروسان" decoding="async">
           <p class="hero__place" data-bind="venue">صالة الجزيرة</p>
         </div>
       </div>
@@ -134,7 +134,8 @@
   <button type="button" class="snd" id="snd" aria-label="تشغيل أو إيقاف الموسيقى" hidden>♪</button>
   <audio id="bgm" preload="auto" loop playsinline></audio>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="invite.js?v=10"></script>
+  <script src="invite.js?v=13"></script>
+  <script src="lang-en.js?v=2"></script>
   <script src="couple-fx.js?v=1"></script>
   <script src="lace.js?v=2"></script>
 </body>

@@ -64,3 +64,9 @@ html.locked .top, html.locked .wrap, html.locked .foot { display: none; }
 #box-tg { display: none; gap: 20px; } #box-wa { display: grid; gap: 2px; }
 #f:has(#mode option[value=tg]:checked) #box-tg { display: grid; }
 #f:not(:has(#mode option[value=wa]:checked)) #box-wa { display: none; }
+
+.im-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.im-t{flex:1 1 100%;font-weight:700}
+.im-prev{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.im-row .btn{width:auto;padding:8px 14px;font-size:15px}
+.im-msg{flex:1 1 100%;color:var(--gold-d)}

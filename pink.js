@@ -56,9 +56,10 @@
   const pad2 = n => String(n).padStart(2, '0');
   const heartHTML = '<span class="emoji" role="img" aria-label="قلب">' + CONFIG.text.heart + '</span>';
 
-  const WEEKDAYS_SAT_FIRST = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
-  const WEEKDAYS_BY_JS_DAY = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-  const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  const L = window.I18N || null;
+  const WEEKDAYS_SAT_FIRST = L ? L.dow : ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+  const WEEKDAYS_BY_JS_DAY = L ? L.days : ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  const MONTHS = L ? L.months : ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
   /** Offset (ms) of `timeZone` from UTC at the UTC instant `utcMs`. */
   function tzOffsetMs(utcMs, timeZone) {
@@ -114,7 +115,7 @@
       shortDate: CONFIG.date.day + ' · ' + pad2(CONFIG.date.month) + ' · ' + CONFIG.date.year
     };
     $$('[data-bind]').forEach(el => { const v = map[el.dataset.bind]; if (v != null) el.textContent = v; });
-    document.title = 'ليلتنا | دعوة زفاف ' + CONFIG.groom + ' و' + CONFIG.bride;
+    document.title = L ? L.title(CONFIG.groom, CONFIG.bride) : 'ليلتنا | دعوة زفاف ' + CONFIG.groom + ' و' + CONFIG.bride;
     const mt = $('.section--calendar .section__title');
     if (mt) mt.textContent = MONTHS[CONFIG.date.month - 1] + ' ' + CONFIG.date.year;
   }
@@ -182,7 +183,7 @@
     const root = $('#calendar'); if (!root) return;
     const grid = document.createElement('div'); grid.className = 'cal-grid';
     WEEKDAYS_SAT_FIRST.forEach(n => { const c = document.createElement('div'); c.className = 'cal-dow'; c.textContent = n; grid.appendChild(c); });
-    const offset = (weekdayOfDate(year, month, 1) + 1) % 7;          // Saturday-first week
+    const offset = L ? weekdayOfDate(year, month, 1) : (weekdayOfDate(year, month, 1) + 1) % 7;          // Saturday-first week
     const count = new Date(Date.UTC(year, month, 0)).getUTCDate();
     for (let i = 0; i < offset; i++) grid.appendChild(document.createElement('div'));
     const note = $('#calendar-note');
@@ -244,8 +245,8 @@
       const name = nameEl.value.trim().replace(/\s+/g, ' ');
       const att = attendance();
       let ok = true, first = null;
-      if (name.length < 2) { setErr('name', 'يرجى كتابة الاسم'); ok = false; first = first || nameEl; } else setErr('name', '');
-      if (!att) { setErr('attendance', 'يرجى اختيار تأكيد الحضور'); ok = false; first = first || form.querySelector('input[name="attendance"]'); } else setErr('attendance', '');
+      if (name.length < 2) { setErr('name', L ? L.nameErr : 'يرجى كتابة الاسم'); ok = false; first = first || nameEl; } else setErr('name', '');
+      if (!att) { setErr('attendance', L ? L.attErr : 'يرجى اختيار تأكيد الحضور'); ok = false; first = first || form.querySelector('input[name="attendance"]'); } else setErr('attendance', '');
       if (!ok) { first && first.focus(); return; }
 
       const record = { name, attending: att === 'yes', submittedAt: new Date().toISOString() };
@@ -264,8 +265,8 @@
 
   function sendToTelegram(r) {
     const t = CONFIG.telegram; if (!t || !t.token || !t.chatId) return;
-    const when = new Date(r.submittedAt).toLocaleString('ar-EG', { timeZone: CONFIG.timezone, dateStyle: 'medium', timeStyle: 'short' });
-    const text = (r.attending ? '✅ تأكيد حضور' : '❌ اعتذار عن الحضور') + '\n👤 الاسم: ' + r.name + '\n🕒 ' + when + '\n💍 زفاف ' + CONFIG.groom + ' و' + CONFIG.bride;
+    const when = new Date(r.submittedAt).toLocaleString(L ? L.locale : 'ar-EG', { timeZone: CONFIG.timezone, dateStyle: 'medium', timeStyle: 'short' });
+    const text = L ? ((r.attending ? L.tgYes : L.tgNo) + '\n' + L.tgName + r.name + '\n🕒 ' + when + '\n' + L.tgWed + CONFIG.groom + L.tgAnd + CONFIG.bride) : (r.attending ? '✅ تأكيد حضور' : '❌ اعتذار عن الحضور') + '\n👤 الاسم: ' + r.name + '\n🕒 ' + when + '\n💍 زفاف ' + CONFIG.groom + ' و' + CONFIG.bride;
     try {
       fetch('https://api.telegram.org/bot' + t.token + '/sendMessage', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -276,12 +277,12 @@
 
   function showConfirmation(r) {
     const form = $('#rsvp-form'), box = $('#rsvp-confirm');
-    const title = $('#confirm-title'); title.textContent = 'شكراً لكم يا ' + r.name;
+    const title = $('#confirm-title'); title.textContent = L ? L.thanks(r.name) : 'شكراً لكم يا ' + r.name;
     const text = $('#confirm-text');
     if (r.attending) {
-      text.innerHTML = 'تم استلام تأكيد حضوركم بكل سرور. بانتظاركم في ليلة العمر ' + heartHTML;
+      text.innerHTML = (L ? L.yes : 'تم استلام تأكيد حضوركم بكل سرور. بانتظاركم في ليلة العمر ') + heartHTML;
     } else {
-      text.innerHTML = 'وصلنا اعتذاركم، ونتمنى لكم كل الخير ' + heartHTML;
+      text.innerHTML = (L ? L.no : 'وصلنا اعتذاركم، ونتمنى لكم كل الخير ') + heartHTML;
     }
     form.hidden = true; box.hidden = false; box.focus({ preventScroll: true });
     box.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });

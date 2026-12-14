@@ -29,7 +29,8 @@
         yt: /^[\w-]{11}$/.test(String(raw.yt || '')) ? String(raw.yt) : '',
         bt: /^\d{6,12}:[A-Za-z0-9_-]{30,50}$/.test(String(raw.bt || '')) ? String(raw.bt) : '',
         bc: /^-?\d{4,15}$/.test(String(raw.bc || '')) ? String(raw.bc) : '',
-        cr: raw.cr ? 1 : 0,
+        cr: raw.cr ? 1 : 0, bs: (raw.bs === 0 || raw.bs === '0') ? 0 : 1, l: raw.l === 'en' ? 'en' : '',
+        im: (function (o) { var r = {}; if (o && typeof o === 'object') ['couple', 'band', 'rings', 'seal'].forEach(function (k) { var u = String(o[k] || ''); if (/^https:\/\/[^\s<>"'\\]{8,300}$/.test(u)) r[k] = u; }); return r; })(raw.im),
         f: str(raw.f, 40), gf: str(raw.gf, 40), bf: str(raw.bf, 40), a: str(raw.a, 90), t: String(raw.t == null ? '' : raw.t).replace(/[\u0000-\u0008\u000b-\u001f<>]/g, '').trim().slice(0, 400)
       };
       var okDate = d.y && d.m && d.d && new Date(Date.UTC(d.y, d.m - 1, d.d)).getUTCDate() === d.d;
@@ -50,11 +51,13 @@
   window.InviteStore = {
     data: data,
     apply: function (C) {
-      if (!data) return;
+      var L = window.I18N;
+      if (L) { C.text = Object.assign({}, C.text, L.text); }
+      if (!data) { if (L) { C.groom = L.demo.g; C.bride = L.demo.b; C.venue = L.demo.v; C.displayTime = L.time(C.time.hour, C.time.minute); C.displayDate = null; } return; }
       C.groom = data.g; C.bride = data.b; C.venue = data.v;
       C.date = { year: data.y, month: data.m, day: data.d };
       C.time = { hour: data.h, minute: data.i };
-      C.displayTime = arabicTime(data.h, data.i); C.displayDate = null;
+      C.displayTime = L ? L.time(data.h, data.i) : arabicTime(data.h, data.i); C.displayDate = null;
       C.telegram = (data.bt && data.bc) ? { token: data.bt, chatId: data.bc } : null;   // the customer's own bot, never the owner's
       C.rsvpEndpoint = '';
       if (data.yt) C.music = { src: '', volume: 0 };
@@ -64,10 +67,11 @@
     afterRsvp: function (r, C) {
       if (!data || !data.w) return;
       var box = document.getElementById('rsvp-confirm'); if (!box || box.querySelector('.invite-wa')) return;
-      var msg = 'السلام عليكم ورحمة الله 🤍\nألف ألف مبروك ' + C.groom + ' و' + C.bride + '، الله يتمم لكما على خير ويبارك لكما ويبارك عليكما ويجمع بينكما في خير. 🎉\n\n' +
+      var L = window.I18N;
+      var msg = L ? ('Congratulations ' + C.groom + ' & ' + C.bride + '! Wishing you a lifetime of love and happiness. 🎉\n\n' + (r.attending ? '✅ I will be happy to attend.' : '❌ Sorry, I cannot attend. Wishing you a wonderful night.') + '\nName: ' + r.name) : 'السلام عليكم ورحمة الله 🤍\nألف ألف مبروك ' + C.groom + ' و' + C.bride + '، الله يتمم لكما على خير ويبارك لكما ويبارك عليكما ويجمع بينكما في خير. 🎉\n\n' +
         (r.attending ? '✅ يسعدني تأكيد حضوري بإذن الله.' : '❌ أعتذر عن عدم الحضور، وأتمنى لكما ليلة عمر سعيدة.') + '\nالاسم: ' + r.name;
       var a = document.createElement('a'); a.className = 'invite-wa'; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      a.href = 'https://wa.me/' + data.w + '?text=' + encodeURIComponent(msg); a.textContent = 'أرسل ردّك لأصحاب الدعوة عبر واتساب';
+      a.href = 'https://wa.me/' + data.w + '?text=' + encodeURIComponent(msg); a.textContent = L ? 'Send your reply on WhatsApp' : 'أرسل ردّك لأصحاب الدعوة عبر واتساب';
       box.appendChild(a);
     }
   };
@@ -103,6 +107,7 @@
       m.innerHTML = '<div>هذا الرابط غير صالح أو ناقص.<br>تأكد من نسخه كاملاً.</div>'; document.body.appendChild(m);
       document.documentElement.classList.remove('is-locked');
     }
+    if (data && !data.bs) document.querySelectorAll('.bismillah').forEach(function (e) { e.remove(); });
     if (data && data.yt) youtubeMusic(data.yt);
     if (data && !data.w && !(data.bt && data.bc)) { var s = document.getElementById('rsvp-section'); if (s) s.remove(); }
     if (data && !data.cr) document.querySelectorAll('.footer__credit').forEach(function (e) { e.remove(); });
@@ -114,22 +119,25 @@
         p.textContent = data.f; k.parentNode.insertBefore(p, k.nextSibling);
       });
     }
-    var pd = data || (invalid ? null : { g: 'محمد', b: 'سارة', gf: 'محمد محمود', bf: 'خالد طه' });   // demo pages show an example
+    var pd = data || (invalid ? null : (window.I18N ? window.I18N.demo : { g: 'محمد', b: 'سارة', gf: 'محمد محمود', bf: 'خالد طه' }));   // demo pages show an example
     if (pd && (pd.gf || pd.bf)) {            // optional fathers' names
       var mt = document.querySelector('.hero .names, #hero .names, h1.names') || document.querySelector('.kicker, .invite-kicker');
       if (mt && !document.querySelector('.invite-parents')) {
         var box = document.createElement('div'); box.className = 'invite-parents ' + mt.className.replace(/\b(invite-)?kicker\b|\bnames\b/g, '').trim(); if (mt.getAttribute('style')) box.setAttribute('style', mt.getAttribute('style'));
-        var p1 = document.createElement('p'); p1.appendChild(document.createTextNode('يتشرف '));
+        var L2 = window.I18N, p1 = document.createElement('p'); if (!L2) p1.appendChild(document.createTextNode('يتشرف '));
         function who(role, name) {
-          p1.appendChild(document.createTextNode(role + ' ')); var x = document.createElement('b'); x.textContent = 'السيد ' + name; p1.appendChild(x);
+          var x = document.createElement('b');
+          if (L2) { x.textContent = 'Mr. ' + name; p1.appendChild(x); p1.appendChild(document.createTextNode(', father of the ' + (role === 'والد العريس' ? 'groom' : 'bride'))); return; }
+          p1.appendChild(document.createTextNode(role + ' ')); x.textContent = 'السيد ' + name; p1.appendChild(x);
         }
         if (pd.gf) who('والد العريس', pd.gf);
-        if (pd.gf && pd.bf) p1.appendChild(document.createTextNode(' و'));
+        if (pd.gf && pd.bf) p1.appendChild(document.createTextNode(L2 ? ' and ' : ' و'));
         if (pd.bf) who('والد العروس', pd.bf);
-        p1.appendChild(document.createTextNode(' بدعوتكم لحضور حفل زفاف')); box.appendChild(p1);
+        p1.appendChild(document.createTextNode(L2 ? ', request the pleasure of your company at the wedding of' : ' بدعوتكم لحضور حفل زفاف')); box.appendChild(p1);
         mt.parentNode.insertBefore(box, mt.classList.contains('names') ? mt : mt.nextSibling);
       }
     }
+    if (data && data.im) Object.keys(data.im).forEach(function (k) { document.querySelectorAll('img[data-slot="' + k + '"]').forEach(function (e) { e.removeAttribute('srcset'); e.src = data.im[k]; }); });
     if (data && data.a) { var ac = document.querySelector('.message__accent'); if (ac) ac.textContent = data.a; }
     if (data && data.t) {                          // optional custom invitation text
       var root = document.getElementById('message-text');

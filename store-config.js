@@ -6,5 +6,6 @@ window.STORE_CONFIG = {
   supabaseUrl: 'https://zfuniupjkcjbgjzqslwe.supabase.co',      // e.g. https://abcdxyz.supabase.co
   anonKey: 'sb_publishable_6BWihXggJ6KiOxHDanl7hg_8I9FPPbX',          // the "anon public" key (public by design)
   bucket: 'songs',
+  imageBucket: 'images',   // for template photos (see SETUP-UPLOAD.md, step 2)
   maxMB: 12
 };

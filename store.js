@@ -73,19 +73,72 @@
     var dp = date.split('-'), tp = time.split(':');
     var payload = { g: g, b: b, v: v, y: +dp[0], m: +dp[1], d: +dp[2], h: +tp[0], i: +tp[1], mu: $('#mu').checked ? 1 : 0 };
     var fam = $('#f2').value.trim(), txt = $('#t').value.trim();
-    payload.cr = $('#cr').checked ? 1 : 0;
+    payload.cr = $('#cr').checked ? 1 : 0; if (!$('#bs').checked) payload.bs = 0;
     if (mode === 'wa') payload.w = w; if (mode === 'tg') { payload.bt = bt; payload.bc = bc; }
     if (yt) payload.yt = yt; else if (song) payload.s = song;
     var gf = $('#gf').value.trim(), bf = $('#bf').value.trim(); if (gf) payload.gf = gf; if (bf) payload.bf = bf;
     if (fam) payload.f = fam; if (txt) payload.t = txt;
+    if (document.querySelector('input[name=lang]:checked').value === 'en') payload.l = 'en';
     var ac = $('#ac').value.trim(); if (ac) payload.a = ac;
     var tpl = document.querySelector('input[name=tpl]:checked').value;
+    var im = {}; (SLOTS[tpl] || []).forEach(function (sl) { if (IMG[sl[0]]) im[sl[0]] = IMG[sl[0]]; }); if (Object.keys(im).length) payload.im = im;
     var url = new URL(tpl + '.html', location.href); url.search = '?d=' + b64url(JSON.stringify(payload)); url.hash = '';
     $('#out').value = url.href; $('#open').href = url.href;
     $('#share').href = 'https://wa.me/?text=' + encodeURIComponent('يسعدنا دعوتكم لحضور زفافنا 💍\n' + url.href);
     var r = $('#result'); r.hidden = false; r.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   ['g','b','date','time','v','w','s','bt','bc'].forEach(function (id) { $('#' + id).addEventListener('input', function () { err(id, ''); }); });
+  /* ---- optional template photos (Supabase Storage, bucket for images) ---- */
+  var SLOTS = { white: [['couple', 'صورة العروسين'], ['band', 'الصورة العريضة (الشموع)'], ['rings', 'صورة الخواتم'], ['seal', 'ختم الغلاف والنهاية']], lace: [['couple', 'صورة العروسين']] };
+  var IMG = {};
+  (function () {
+    var C = window.STORE_CONFIG || {}; if (!(C.supabaseUrl && C.anonKey)) return;
+    var box = $('#im-box'), list = $('#im-list'), base = C.supabaseUrl.replace(/\/$/, ''), bucket = C.imageBucket || 'images';
+    function shrink(f, cb, fail) {
+      var u = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u); c.toBlob(function (b) { b ? cb(b) : fail(); }, 'image/jpeg', 0.85);
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); fail(); }; im.src = u;
+    }
+    function build(tpl) {
+      list.innerHTML = ''; box.hidden = !(SLOTS[tpl] && SLOTS[tpl].length);
+      (SLOTS[tpl] || []).forEach(function (sl) {
+        var key = sl[0], row = document.createElement('div'); row.className = 'im-row';
+        row.innerHTML = '<span class="im-t"></span><img class="im-prev" alt="" hidden><button type="button" class="btn btn--line im-pick">اختر صورة</button><button type="button" class="btn btn--line im-clr" hidden>رجّع الأصلية</button><input type="file" accept="image/*" hidden><small class="im-msg"></small>';
+        row.querySelector('.im-t').textContent = sl[1];
+        var file = row.querySelector('input'), pick = row.querySelector('.im-pick'), clr = row.querySelector('.im-clr'), msg = row.querySelector('.im-msg'), prev = row.querySelector('.im-prev');
+        function show() { var on = !!IMG[key]; prev.hidden = !on; clr.hidden = !on; if (on) prev.src = IMG[key]; pick.textContent = on ? 'غيّر الصورة' : 'اختر صورة'; }
+        show();
+        clr.addEventListener('click', function () { delete IMG[key]; msg.textContent = ''; show(); });
+        pick.addEventListener('click', function () { file.click(); });
+        file.addEventListener('change', function () {
+          var f = file.files && file.files[0]; if (!f) return; file.value = '';
+          if (!/^image\//.test(f.type)) { msg.textContent = 'لازم يكون الملف صورة'; return; }
+          msg.textContent = 'جاري تجهيز الصورة…';
+          shrink(f, function (blob) {
+            var id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2), path = id + '.jpg';
+            var xhr = new XMLHttpRequest(); xhr.open('POST', base + '/storage/v1/object/' + bucket + '/' + path);
+            xhr.setRequestHeader('apikey', C.anonKey); xhr.setRequestHeader('Authorization', 'Bearer ' + C.anonKey);
+            xhr.setRequestHeader('Content-Type', 'image/jpeg'); xhr.setRequestHeader('x-upsert', 'false');
+            xhr.upload.onprogress = function (e) { if (e.lengthComputable) msg.textContent = 'جاري الرفع ' + Math.round(e.loaded / e.total * 100) + '%'; };
+            xhr.onerror = function () { msg.textContent = 'تعذّر الرفع، تأكد من الاتصال'; };
+            xhr.onload = function () {
+              if (xhr.status >= 200 && xhr.status < 300) { IMG[key] = base + '/storage/v1/object/public/' + bucket + '/' + path; msg.textContent = '✓ تم'; show(); }
+              else msg.textContent = 'ما انرفعت (' + xhr.status + ')، تأكد من خطوة الصور في SETUP-UPLOAD.md';
+            };
+            xhr.send(blob);
+          }, function () { msg.textContent = 'ما قدرت أقرأ الصورة'; });
+        });
+        list.appendChild(row);
+      });
+    }
+    var cur = document.querySelector('input[name=tpl]:checked'); build(cur ? cur.value : 'white');
+    document.querySelectorAll('input[name=tpl]').forEach(function (r) { r.addEventListener('change', function () { IMG = {}; build(r.value); }); });
+  })();
   /* ---- optional song upload (Supabase Storage) ---- */
   var CFG = window.STORE_CONFIG || {};
   if (CFG.supabaseUrl && CFG.anonKey) {
