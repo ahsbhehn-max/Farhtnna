@@ -133,8 +133,6 @@ html.fonts-ready .veil__inner { opacity:1; transform:none; }
 .hearts { width:30px; margin:0 auto 10px; color:var(--rose); }
 .footer__names { font-size:34px; font-weight:700; color:var(--wine); }
 .footer__date { color:var(--soft); }
-.footer__credit { margin-top:26px; font-size:16px; color:var(--soft); }
-.footer__credit a { color:var(--wine); }
 .snd { position:fixed; z-index:50; bottom:16px; inset-inline-end:16px; width:44px; height:44px; border-radius:50%; border:1px solid var(--rose); background:rgba(255,255,255,.9); color:var(--wine); font-size:22px; line-height:1; cursor:pointer; box-shadow:0 4px 14px rgba(110,19,48,.2); }
 .snd.off { opacity:.55; text-decoration:line-through; }
 .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%,20px); background:var(--wine); color:#fff; padding:10px 22px; border-radius:999px; font-size:17px; opacity:0; pointer-events:none; transition:opacity .4s, transform .4s var(--ease); z-index:60; }

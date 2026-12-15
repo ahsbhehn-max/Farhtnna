@@ -7,7 +7,8 @@
     var qs = new URLSearchParams(location.search);
     if (qs.get('lang') === 'en') en = true;
     var q = qs.get('d');
-    if (q) {
+    if (window.InviteRaw) en = window.InviteRaw.l === 'en';
+    else if (q) {
       var s = q.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
       var bin = atob(s), by = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) by[i] = bin.charCodeAt(i);
       en = JSON.parse(new TextDecoder().decode(by)).l === 'en';
@@ -45,7 +46,7 @@
     'تفاصيل الحفل': 'Event Details', 'التاريخ': 'Date', 'الوقت': 'Time', 'المكان': 'Venue', 'ضعوا الموعد في تقويمكم': 'Add the date to your calendar',
     'يسعدنا معرفة حضوركم': 'We would love to know if you will attend', 'تأكيد الحضور': 'RSVP', 'الاسم': 'Name',
     'سأحضر بإذن الله': 'I will attend, God willing', 'أعتذر عن الحضور': 'Sorry, I cannot attend', 'إرسال التأكيد': 'Send RSVP',
-    'لطلب تصميم دعوة مثل هذه،': 'To order a design like this,', 'تواصل معي على واتساب': 'message me on WhatsApp',
+    'صُنعت بكل حب بواسطة': 'Made with love by', 'ليلتنا': 'LAYLATNA', 'دعوات الأفراح': 'Wedding Invitations', 'لطلب تصميم دعوة مثل هذه،': 'To order a design like this,', 'تواصل معي على واتساب': 'message me on WhatsApp',
     'اكتب اسمك الكريم': 'Write your name', 'العروسان': 'The couple', 'تشغيل أو إيقاف الموسيقى': 'Toggle music', 'مقدمة الدعوة': 'Invitation intro',
     'باقة ورد أبيض': 'Wedding flowers', 'قلب': 'Heart', 'العروسان يرقصان في قاعة ملكية تحت ثريا من الكريستال': 'The couple dancing in a royal hall under a crystal chandelier',
     'يسعدنا دعوتكم لمشاركتنا أجمل لحظات العمر': 'We are delighted to invite you to share the most beautiful moments of our lives',

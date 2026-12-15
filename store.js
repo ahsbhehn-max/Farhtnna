@@ -53,6 +53,87 @@
   }
   function err(id, msg) { $('#e-' + id).textContent = msg || ''; return !msg; }
 
+  /* ---- saved invitations: permanent short link (Supabase table via functions) + local list ---- */
+  var LS = 'laylatna:invites', editing = null, buildIm = function () {}, IMG = {};
+  var SC = window.STORE_CONFIG || {}, DB = !!(SC.supabaseUrl && SC.anonKey);
+  function loadList() { try { var l = JSON.parse(localStorage.getItem(LS) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function storeList(l) { try { localStorage.setItem(LS, JSON.stringify(l)); } catch (e) {} }
+  function rpc(fn, body) {
+    return fetch(SC.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SC.anonKey, Authorization: 'Bearer ' + SC.anonKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+  }
+  var NAMES = { white: 'الأبيض الأنيق', pink: 'الوردي الملكي', lace: 'الدانتيل الملكي' };
+  function linkFor(it) {
+    var u = new URL(it.tpl + '.html', location.href); u.hash = '';
+    u.search = it.id ? '?i=' + it.id : '?d=' + b64url(JSON.stringify(it.payload)); return u.href;
+  }
+  function showResult(it, note) {
+    var href = linkFor(it);
+    $('#out').value = href; $('#open').href = href;
+    $('#share').href = 'https://wa.me/?text=' + encodeURIComponent('يسعدنا دعوتكم لحضور زفافنا 💍\n' + href);
+    $('#res-note').textContent = it.id ? 'هذا رابط دعوتك الثابت. لو عدّلتها من «دعواتي» بيضل نفس الرابط.' : 'هذا رابط دعوتك الخاص. ما حدا بيشوفه إلا اللي بتعطيه الرابط.';
+    $('#res-tip').textContent = note || 'الدعوة انحفظت بقائمة «دعواتي» فوق.';
+    var r = $('#result'); r.hidden = false; r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function remember(it) {
+    var l = loadList(), idx = -1; l.forEach(function (x, n) { if (x.lid === it.lid) idx = n; });
+    if (idx >= 0) l[idx] = it; else l.unshift(it); storeList(l); renderList();
+  }
+  function saveInvite(tpl, payload) {
+    var sub = $('#sub'), old = sub.textContent; sub.disabled = true; sub.textContent = 'جاري الحفظ…';
+    var base = editing ? { lid: editing.lid, id: editing.id, key: editing.key } : { lid: String(Date.now()) + Math.random().toString(16).slice(2, 6), id: '', key: '' };
+    function done(it, note) { it.tpl = tpl; it.payload = payload; it.t = Date.now(); remember(it); showResult(it, note); stopEditing(); sub.disabled = false; sub.textContent = old; }
+    function fallback(why) { done({ lid: base.lid, id: '', key: '' }, why); }
+    if (!DB) return fallback('انحفظت بالقائمة، لكن بدون رابط ثابت (ما في ربط Supabase).');
+    var p = (editing && editing.id && editing.key)
+      ? rpc('update_invite', { p_id: editing.id, p_key: editing.key, p_data: payload }).then(function (ok) { if (ok !== true) throw new Error('key'); return { id: editing.id, key: editing.key }; })
+      : rpc('create_invite', { p_data: payload }).then(function (r) { if (!r || !r.id) throw new Error('bad'); return { id: r.id, key: r.key }; });
+    p.then(function (r) { done({ lid: base.lid, id: r.id, key: r.key }, editing && editing.id ? 'تم حفظ التعديلات، والرابط ما تغيّر.' : ''); })
+     .catch(function (e) { fallback(editing && editing.id ? 'ما انحفظ التعديل على الرابط الثابت (' + e.message + '). هاد رابط مباشر جديد.' : 'ما انحفظت على السيرفر (' + e.message + ')، فهاد رابط مباشر. شغّل كود SQL من SETUP-UPLOAD.md عشان تصير الروابط ثابتة وقابلة للتعديل.'); });
+  }
+  function renderList() {
+    var l = loadList(), box = $('#mine-list'); box.innerHTML = ''; $('#mine-empty').hidden = l.length > 0; $('#bk-row').hidden = l.length === 0;
+    box.className = 'mine';
+    l.forEach(function (it) {
+      var p = it.payload || {}, d = document.createElement('div'); d.className = 'mine__it';
+      d.innerHTML = '<div class="mine__t"></div><div class="mine__s"></div><div class="mine__b"><a class="btn btn--line" target="_blank" rel="noopener">فتح</a><button type="button" class="btn btn--line" data-a="copy">نسخ الرابط</button><button type="button" class="btn btn--line" data-a="edit">تعديل</button><button type="button" class="btn btn--line btn--del" data-a="del">حذف من القائمة</button></div>';
+      d.querySelector('.mine__t').textContent = (p.g || '') + ' & ' + (p.b || '');
+      d.querySelector('.mine__s').textContent = (NAMES[it.tpl] || it.tpl) + ' · ' + (p.d || '') + '/' + (p.m || '') + '/' + (p.y || '') + ' · ' + (it.id ? 'رابط ثابت' : 'رابط مباشر');
+      d.querySelector('a').href = linkFor(it);
+      d.addEventListener('click', function (e) {
+        var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
+        if (a === 'copy') { var u = linkFor(it); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { e.target.textContent = 'تم النسخ ✓'; }, function () { window.prompt('انسخ الرابط:', u); }); }
+        if (a === 'edit') startEditing(it);
+        if (a === 'del' && window.confirm('بتنحذف من القائمة بس، والرابط بيضل شغال. متأكد؟')) { storeList(loadList().filter(function (x) { return x.lid !== it.lid; })); renderList(); }
+      });
+      box.appendChild(d);
+    });
+  }
+  function setv(id, v) { var e = $('#' + id); if (e) e.value = v == null ? '' : v; }
+  function startEditing(it) {
+    var p = it.payload || {}; editing = it;
+    var r = document.querySelector('input[name=tpl][value=' + it.tpl + ']'); if (r) { r.checked = true; r.dispatchEvent(new Event('change')); }
+    setv('g', p.g); setv('b', p.b); setv('v', p.v); $('#nv').checked = !!p.nv; setv('k', p.k); setv('f2', p.f); setv('gf', p.gf); setv('bf', p.bf);
+    var pd = function (n) { return n < 10 ? '0' + n : String(n); };
+    setv('date', p.y ? p.y + '-' + pd(p.m) + '-' + pd(p.d) : ''); setv('time', pd(p.h || 0) + ':' + pd(p.i || 0));
+    $('#mode').value = p.w ? 'wa' : (p.bt ? 'tg' : 'none'); setv('w', p.w); setv('bt', p.bt); setv('bc', p.bc);
+    setv('s', p.yt ? 'https://youtu.be/' + p.yt : (p.s || '')); $('#mu').checked = !!p.mu;
+    $('#cr').checked = p.cr !== 0; $('#bs').checked = p.bs !== 0; setv('t', p.t); setv('ac', p.a);
+    document.querySelector('input[name=lang][value=' + (p.l === 'en' ? 'en' : 'ar') + ']').checked = true;
+    IMG = JSON.parse(JSON.stringify(p.im || {})); buildIm(it.tpl);
+    $('#editing').hidden = false; $('#editing-t').textContent = 'تعدّل دعوة ' + (p.g || '') + ' & ' + (p.b || '') + (it.id ? ' (الرابط ما رح يتغير)' : ' (رابط مباشر: التعديل بيعطي رابط جديد)');
+    $('#sub').textContent = 'احفظ التعديلات'; $('#f').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function stopEditing() { editing = null; $('#editing').hidden = true; $('#sub').textContent = 'أنشئ دعوتي'; }
+  $('#editing-x').addEventListener('click', function () { stopEditing(); $('#f').reset(); IMG = {}; var c = document.querySelector('input[name=tpl]:checked'); buildIm(c ? c.value : 'white'); });
+  $('#bk-copy').addEventListener('click', function () { var j = JSON.stringify(loadList()); (navigator.clipboard ? navigator.clipboard.writeText(j) : Promise.reject()).then(function () { $('#bk-copy').textContent = 'تم النسخ ✓'; }, function () { window.prompt('انسخ النص واحفظه:', j); }); });
+  $('#bk-load').addEventListener('click', function () {
+    var t = window.prompt('الصق النسخة الاحتياطية هون:'); if (!t) return;
+    try { var n = JSON.parse(t); if (!Array.isArray(n)) throw 0; var cur = loadList(), ids = {}; cur.forEach(function (x) { ids[x.lid] = 1; });
+      n.forEach(function (x) { if (x && x.lid && x.tpl && x.payload && !ids[x.lid]) cur.push(x); }); storeList(cur); renderList(); } catch (e) { window.alert('النص غير صحيح'); }
+  });
+  renderList();
+
   $('#f').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var g = $('#g').value.trim(), b = $('#b').value.trim(), v = $('#v').value.trim();
@@ -64,33 +145,30 @@
     chk('b', b.length >= 2, 'اكتب اسم العروس');
     chk('date', !!date, 'اختر تاريخ الحفل');
     chk('time', !!time, 'اختر وقت الحفل');
-    chk('v', v.length >= 2, 'اكتب مكان الحفل');
+    var nv = $('#nv').checked; chk('v', nv || v.length >= 2, 'اكتب مكان الحفل');
     if (mode === 'wa') chk('w', w.length >= 8 && w.length <= 15, 'اكتب رقم واتساب بالصيغة الدولية مثل 970599123456');
     if (mode === 'tg') { chk('bt', /^\d{6,12}:[A-Za-z0-9_-]{30,50}$/.test(bt), 'التوكن غير صحيح، انسخه كاملاً من BotFather'); chk('bc', /^-?\d{4,15}$/.test(bc), 'الآيدي أرقام فقط'); }
     var yt = ytId($('#s').value), song = yt ? '' : songUrl($('#s').value); chk('s', song !== null, 'الرابط غير صحيح، لازم يبدأ بـ https://');
     if (!ok) { first && first.focus(); return; }
 
     var dp = date.split('-'), tp = time.split(':');
-    var payload = { g: g, b: b, v: v, y: +dp[0], m: +dp[1], d: +dp[2], h: +tp[0], i: +tp[1], mu: $('#mu').checked ? 1 : 0 };
+    var payload = { g: g, b: b, v: nv ? '' : v, y: +dp[0], m: +dp[1], d: +dp[2], h: +tp[0], i: +tp[1], mu: $('#mu').checked ? 1 : 0 };
     var fam = $('#f2').value.trim(), txt = $('#t').value.trim();
     payload.cr = $('#cr').checked ? 1 : 0; if (!$('#bs').checked) payload.bs = 0;
     if (mode === 'wa') payload.w = w; if (mode === 'tg') { payload.bt = bt; payload.bc = bc; }
     if (yt) payload.yt = yt; else if (song) payload.s = song;
+    if (nv) payload.nv = 1; var kk = $('#k').value.trim(); if (kk) payload.k = kk;
     var gf = $('#gf').value.trim(), bf = $('#bf').value.trim(); if (gf) payload.gf = gf; if (bf) payload.bf = bf;
     if (fam) payload.f = fam; if (txt) payload.t = txt;
     if (document.querySelector('input[name=lang]:checked').value === 'en') payload.l = 'en';
     var ac = $('#ac').value.trim(); if (ac) payload.a = ac;
     var tpl = document.querySelector('input[name=tpl]:checked').value;
     var im = {}; (SLOTS[tpl] || []).forEach(function (sl) { if (IMG[sl[0]]) im[sl[0]] = IMG[sl[0]]; }); if (Object.keys(im).length) payload.im = im;
-    var url = new URL(tpl + '.html', location.href); url.search = '?d=' + b64url(JSON.stringify(payload)); url.hash = '';
-    $('#out').value = url.href; $('#open').href = url.href;
-    $('#share').href = 'https://wa.me/?text=' + encodeURIComponent('يسعدنا دعوتكم لحضور زفافنا 💍\n' + url.href);
-    var r = $('#result'); r.hidden = false; r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    saveInvite(tpl, payload);
   });
   ['g','b','date','time','v','w','s','bt','bc'].forEach(function (id) { $('#' + id).addEventListener('input', function () { err(id, ''); }); });
   /* ---- optional template photos (Supabase Storage, bucket for images) ---- */
   var SLOTS = { white: [['couple', 'صورة العروسين'], ['band', 'الصورة العريضة (الشموع)'], ['rings', 'صورة الخواتم'], ['seal', 'ختم الغلاف والنهاية']], lace: [['couple', 'صورة العروسين']] };
-  var IMG = {};
   (function () {
     var C = window.STORE_CONFIG || {}; if (!(C.supabaseUrl && C.anonKey)) return;
     var box = $('#im-box'), list = $('#im-list'), base = C.supabaseUrl.replace(/\/$/, ''), bucket = C.imageBucket || 'images';
@@ -136,6 +214,7 @@
         list.appendChild(row);
       });
     }
+    buildIm = build;
     var cur = document.querySelector('input[name=tpl]:checked'); build(cur ? cur.value : 'white');
     document.querySelectorAll('input[name=tpl]').forEach(function (r) { r.addEventListener('change', function () { IMG = {}; build(r.value); }); });
   })();

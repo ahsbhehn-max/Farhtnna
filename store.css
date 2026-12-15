@@ -70,3 +70,14 @@ html.locked .top, html.locked .wrap, html.locked .foot { display: none; }
 .im-prev{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 .im-row .btn{width:auto;padding:8px 14px;font-size:15px}
 .im-msg{flex:1 1 100%;color:var(--gold-d)}
+
+.mine{display:grid;gap:10px;margin:14px 0}
+.mine__it{border:1px solid var(--line);padding:12px 14px;background:#fff;display:grid;gap:8px}
+.mine__t{font-weight:700;font-size:22px;line-height:1.5}
+.mine__s{color:var(--soft);font-size:16px;line-height:1.6}
+.mine__b{display:flex;flex-wrap:wrap;gap:8px}
+.mine__b .btn{width:auto;padding:7px 14px;font-size:16px}
+.mine__b .btn--del{color:var(--err);border-color:rgba(162,58,58,.4)}
+.bk{grid-template-columns:1fr 1fr!important}
+.editing{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--ivory);border:1px solid var(--gold);padding:10px 14px;margin-bottom:16px;font-size:18px}
+.editing .btn{width:auto;padding:6px 14px;font-size:16px}

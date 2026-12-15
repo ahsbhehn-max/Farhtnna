@@ -44,3 +44,50 @@ create policy "anyone can upload images" on storage.objects
 ```
 
 الصور بتنضغط تلقائيًا (أقصى 1400 بكسل) قبل الرفع، وبتنحط بالرابط الخاص بكل دعوة. لو ما اخترت صورة بتظهر صورة القالب الأصلية.
+
+---
+
+## إضافة: دعواتي بروابط ثابتة قابلة للتعديل
+
+شغّل هذا الكود مرة وحدة في **SQL Editor** (New query ثم Run). بيعمل جدول للدعوات بدون ما أي حدا يقدر يشوف القائمة أو يعدّل دعوة غير اللي معه مفتاح تعديلها:
+
+```sql
+create table if not exists public.invites (
+  id text primary key default substr(replace(gen_random_uuid()::text,'-',''),1,16),
+  edit_key text not null,
+  data jsonb not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.invites enable row level security;
+
+create or replace function public.create_invite(p_data jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_id text; v_key text;
+begin
+  if p_data is null or pg_column_size(p_data) > 20000 then raise exception 'bad data'; end if;
+  v_key := replace(gen_random_uuid()::text,'-','');
+  insert into invites(edit_key, data) values (v_key, p_data) returning id into v_id;
+  return jsonb_build_object('id', v_id, 'key', v_key);
+end $$;
+
+create or replace function public.get_invite(p_id text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select data from invites where id = p_id
+$$;
+
+create or replace function public.update_invite(p_id text, p_key text, p_data jsonb) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_data is null or pg_column_size(p_data) > 20000 then raise exception 'bad data'; end if;
+  update invites set data = p_data, updated_at = now() where id = p_id and edit_key = p_key;
+  return found;
+end $$;
+
+revoke all on function public.create_invite(jsonb), public.get_invite(text), public.update_invite(text,text,jsonb) from public;
+grant execute on function public.create_invite(jsonb), public.get_invite(text), public.update_invite(text,text,jsonb) to anon;
+```
+
+بعدها كل دعوة جديدة بتاخد رابط قصير مثل `white.html?i=abc123...` وبتنحفظ بقائمة «دعواتي» بلوحة الأدمن. التعديل بيحدّث نفس الرابط.
+
+ملاحظة: مفتاح التعديل بيتخزّن بمتصفحك فقط (مع القائمة)، فخذ «نسخة احتياطية» من لوحة الأدمن من وقت لوقت.

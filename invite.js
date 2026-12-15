@@ -16,12 +16,30 @@
   function str(v, max) { v = String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim(); return v.slice(0, max); }
   function int(v, lo, hi) { v = parseInt(v, 10); return isFinite(v) && v >= lo && v <= hi ? v : null; }
 
+  /* A saved invitation lives in the owner's Supabase (table read through a function, by id only).
+     Fetched synchronously so the template scripts, which run right after, already see the data. */
+  function fetchInvite(id) {
+    var C = window.STORE_CONFIG || {};
+    if (!/^[A-Za-z0-9]{8,40}$/.test(id) || !C.supabaseUrl || !C.anonKey) throw new Error('bad');
+    var x = new XMLHttpRequest();
+    x.open('POST', C.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/get_invite', false);
+    x.setRequestHeader('apikey', C.anonKey); x.setRequestHeader('Authorization', 'Bearer ' + C.anonKey); x.setRequestHeader('Content-Type', 'application/json');
+    x.send(JSON.stringify({ p_id: id }));
+    if (x.status !== 200) throw new Error('bad');
+    var r = JSON.parse(x.responseText);
+    if (!r || typeof r !== 'object') throw new Error('bad');
+    return r;
+  }
+
   try {
-    var q = new URLSearchParams(location.search).get('d');
-    if (q) {
-      var raw = JSON.parse(decode(q));
+    var sp = new URLSearchParams(location.search), q = sp.get('d'), iid = sp.get('i');
+    var raw = null;
+    if (iid) raw = fetchInvite(iid);          // saved invitation (short permanent link)
+    else if (q) raw = JSON.parse(decode(q));  // self-contained link
+    if (raw) {
+      window.InviteRaw = raw;
       var d = {
-        g: str(raw.g, 30), b: str(raw.b, 30), v: str(raw.v, 60),
+        g: str(raw.g, 30), b: str(raw.b, 30), v: str(raw.v, 60), nv: raw.nv ? 1 : 0, k: str(raw.k, 30),
         y: int(raw.y, 2024, 2100), m: int(raw.m, 1, 12), d: int(raw.d, 1, 31),
         h: int(raw.h, 0, 23), i: int(raw.i, 0, 59),
         w: String(raw.w || '').replace(/\D/g, ''), mu: raw.mu ? 1 : 0,
@@ -34,7 +52,7 @@
         f: str(raw.f, 40), gf: str(raw.gf, 40), bf: str(raw.bf, 40), a: str(raw.a, 90), t: String(raw.t == null ? '' : raw.t).replace(/[\u0000-\u0008\u000b-\u001f<>]/g, '').trim().slice(0, 400)
       };
       var okDate = d.y && d.m && d.d && new Date(Date.UTC(d.y, d.m - 1, d.d)).getUTCDate() === d.d;
-      if (!d.g || !d.b || !d.v || !okDate || d.h == null || d.i == null) throw new Error('bad');
+      if (!d.g || !d.b || (!d.v && !d.nv) || !okDate || d.h == null || d.i == null) throw new Error('bad');
       if (d.w && (d.w.length < 8 || d.w.length > 15)) d.w = '';
       data = d;
     }
@@ -108,6 +126,18 @@
       document.documentElement.classList.remove('is-locked');
     }
     if (data && !data.bs) document.querySelectorAll('.bismillah').forEach(function (e) { e.remove(); });
+    if (data && data.nv) {                         // hide the venue everywhere
+      document.querySelectorAll('[data-bind="venue"]').forEach(function (e) {
+        var li = e.closest('li'); if (li) { li.remove(); return; }
+        var pv = e.previousElementSibling; if (pv && pv.classList.contains('eyebrow')) pv.remove();
+        e.remove();
+      });
+    }
+    if (data && data.k) {                          // custom heading instead of «دعوة فرح»
+      var tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), tn, tl = [];
+      while ((tn = tw.nextNode())) { if (!/^(SCRIPT|STYLE)$/.test(tn.parentNode.nodeName)) tl.push(tn); }
+      tl.forEach(function (t) { var s = t.nodeValue.replace(/\s+/g, ' ').trim(); if (s === 'دعوة فرح' || s === 'دعوة زفاف' || s === 'Wedding Invitation') t.nodeValue = data.k; });
+    }
     if (data && data.yt) youtubeMusic(data.yt);
     if (data && !data.w && !(data.bt && data.bc)) { var s = document.getElementById('rsvp-section'); if (s) s.remove(); }
     if (data && !data.cr) document.querySelectorAll('.footer__credit').forEach(function (e) { e.remove(); });
