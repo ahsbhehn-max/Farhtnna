@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="store.css?v=3">
+  <link rel="stylesheet" href="store.css?v=5">
 </head>
 <body>
   <header class="top">
@@ -64,8 +64,8 @@
       <div class="editing" id="editing" hidden><span id="editing-t"></span> <button type="button" class="btn btn--line" id="editing-x">إلغاء التعديل</button></div>
       <form id="f" class="form" novalidate>
         <div class="row">
-          <div class="field"><label for="g">اسم العريس</label><input id="g" maxlength="30" placeholder="مثال: محمد" autocomplete="off"><p class="err" id="e-g"></p></div>
-          <div class="field"><label for="b">اسم العروس</label><input id="b" maxlength="30" placeholder="مثال: سارة" autocomplete="off"><p class="err" id="e-b"></p></div>
+          <div class="field"><label for="g">اسم العريس <small>(أو حرف واحد)</small></label><input id="g" maxlength="30" placeholder="مثال: محمد أو M" autocomplete="off"><p class="err" id="e-g"></p></div>
+          <div class="field"><label for="b">اسم العروس <small>(أو حرف واحد)</small></label><input id="b" maxlength="30" placeholder="مثال: سارة أو S" autocomplete="off"><p class="err" id="e-b"></p></div>
         </div>
         <div class="field"><label for="f2">عنوان الدعوة <small>(اختياري)</small></label><input id="f2" maxlength="40" placeholder="مثال: أفراح آل عياش"><p class="hint">بيظهر فوق أسماء العرسان. تقدر تكتب اسم العائلة أو أي عنوان بدك.</p></div>
         <div class="row">
@@ -78,6 +78,13 @@
         </div>
         <div class="field"><label for="v">المكان</label><input id="v" maxlength="60" placeholder="مثال: صالة الجزيرة، غزة" autocomplete="off"><p class="err" id="e-v"></p></div>
         <label class="check"><input type="checkbox" id="nv"><span>بدون مكان (ما بيظهر اسم الصالة بالدعوة)</span></label>
+        <div class="field"><label>خط الحرف <small>(بيظهر لما تكتب حرف بدل الاسم)</small></label>
+          <div class="fp" role="radiogroup" aria-label="خط الحرف">
+            <label><input type="radio" name="lf" value="" checked><span class="fp__s f-def">A &amp; S</span><span class="fp__n">الأساسي</span></label>
+            <label><input type="radio" name="lf" value="imp"><span class="fp__s f-imp">A &amp; S</span><span class="fp__n">إمبريال سكربت</span></label>
+            <label><input type="radio" name="lf" value="play"><span class="fp__s f-play">A &amp; S</span><span class="fp__n">بلاي بول</span></label>
+            <label><input type="radio" name="lf" value="ital"><span class="fp__s f-ital">A &amp; S</span><span class="fp__n">أميري مائل</span></label>
+          </div></div>
         <div class="field"><label for="k">عنوان أعلى الدعوة <small>(اختياري)</small></label><input id="k" maxlength="30" placeholder="مثال: إعلان زفاف"><p class="hint">بدل عبارة «دعوة فرح». اتركه فاضي وبتضل العبارة الأصلية.</p></div>
         <div class="field">
           <label for="mode">استلام ردود الحضور</label>
@@ -153,6 +160,6 @@
     <p>للاستفسار أو لتصميم خاص: <a href="https://wa.me/970598893107" target="_blank" rel="noopener noreferrer">تواصل معنا على واتساب</a></p>
   </footer>
   <script src="store-config.js?v=6"></script>
-  <script src="store.js?v=9"></script>
+  <script src="store.js?v=11"></script>
 </body>
 </html>

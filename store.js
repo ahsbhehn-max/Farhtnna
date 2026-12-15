@@ -113,7 +113,7 @@
   function startEditing(it) {
     var p = it.payload || {}; editing = it;
     var r = document.querySelector('input[name=tpl][value=' + it.tpl + ']'); if (r) { r.checked = true; r.dispatchEvent(new Event('change')); }
-    setv('g', p.g); setv('b', p.b); setv('v', p.v); $('#nv').checked = !!p.nv; setv('k', p.k); setv('f2', p.f); setv('gf', p.gf); setv('bf', p.bf);
+    setv('g', p.g); setv('b', p.b); setv('v', p.v); $('#nv').checked = !!p.nv; setv('k', p.k); (document.querySelector('input[name=lf][value="' + (p.lf || '') + '"]') || document.querySelector('input[name=lf]')).checked = true; setv('f2', p.f); setv('gf', p.gf); setv('bf', p.bf);
     var pd = function (n) { return n < 10 ? '0' + n : String(n); };
     setv('date', p.y ? p.y + '-' + pd(p.m) + '-' + pd(p.d) : ''); setv('time', pd(p.h || 0) + ':' + pd(p.i || 0));
     $('#mode').value = p.w ? 'wa' : (p.bt ? 'tg' : 'none'); setv('w', p.w); setv('bt', p.bt); setv('bc', p.bc);
@@ -141,8 +141,8 @@
     var w = $('#w').value.replace(/\D/g, ''), bt = $('#bt').value.trim(), bc = $('#bc').value.trim();
     var ok = true, first = null;
     function chk(id, cond, msg) { var r = err(id, cond ? '' : msg); if (!r && !first) first = $('#' + id); ok = ok && r; }
-    chk('g', g.length >= 2, 'اكتب اسم العريس');
-    chk('b', b.length >= 2, 'اكتب اسم العروس');
+    chk('g', g.length >= 1, 'اكتب اسم العريس أو حرفه');
+    chk('b', b.length >= 1, 'اكتب اسم العروس أو حرفها');
     chk('date', !!date, 'اختر تاريخ الحفل');
     chk('time', !!time, 'اختر وقت الحفل');
     var nv = $('#nv').checked; chk('v', nv || v.length >= 2, 'اكتب مكان الحفل');
@@ -158,6 +158,7 @@
     if (mode === 'wa') payload.w = w; if (mode === 'tg') { payload.bt = bt; payload.bc = bc; }
     if (yt) payload.yt = yt; else if (song) payload.s = song;
     if (nv) payload.nv = 1; var kk = $('#k').value.trim(); if (kk) payload.k = kk;
+    var lf = document.querySelector('input[name=lf]:checked').value; if (lf) payload.lf = lf;
     var gf = $('#gf').value.trim(), bf = $('#bf').value.trim(); if (gf) payload.gf = gf; if (bf) payload.bf = bf;
     if (fam) payload.f = fam; if (txt) payload.t = txt;
     if (document.querySelector('input[name=lang]:checked').value === 'en') payload.l = 'en';

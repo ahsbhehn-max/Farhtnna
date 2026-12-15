@@ -1,3 +1,6 @@
+@font-face{font-family:"ImperialScript";src:url("imperial.woff") format("woff");font-display:swap}
+@font-face{font-family:"PlayballIni";src:url("playball.woff") format("woff");font-display:swap}
+@font-face{font-family:"AmiriItalicIni";src:url("amiri-italic.woff") format("woff");font-display:swap}
 @font-face { font-family: "Amiri"; src: url("Amiri-Regular.woff") format("woff"), url("Amiri-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Amiri"; src: url("Amiri-Bold.woff") format("woff"), url("Amiri-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
 :root { --ink:#2c2724; --soft:#7d736c; --line:#e8e0d6; --gold:#b3925a; --gold-d:#96763f; --ivory:#faf7f2; --err:#a23a3a; }
@@ -81,3 +84,11 @@ html.locked .top, html.locked .wrap, html.locked .foot { display: none; }
 .bk{grid-template-columns:1fr 1fr!important}
 .editing{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--ivory);border:1px solid var(--gold);padding:10px 14px;margin-bottom:16px;font-size:18px}
 .editing .btn{width:auto;padding:6px 14px;font-size:16px}
+
+.fp{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.fp label{position:relative;cursor:pointer;border:1px solid var(--line);padding:6px 8px;text-align:center;display:grid;gap:0;background:#fff}
+.fp label:has(input:checked){border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:var(--ivory)}
+.fp input{position:absolute;opacity:0;pointer-events:none}
+.fp__s{font-size:40px;line-height:1.3;color:var(--gold-d);direction:ltr}
+.fp__n{font-size:15px;color:var(--soft)}
+.fp .f-imp{font-family:"ImperialScript","Amiri",serif}.fp .f-play{font-family:"PlayballIni","Amiri",serif}.fp .f-ital{font-family:"AmiriItalicIni","Amiri",serif;font-weight:700}.fp .f-def{font-family:"Amiri",serif;font-weight:700}

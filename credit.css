@@ -1,3 +1,6 @@
+@font-face{font-family:"ImperialScript";src:url("imperial.woff") format("woff");font-display:swap}
+@font-face{font-family:"PlayballIni";src:url("playball.woff") format("woff");font-display:swap}
+@font-face{font-family:"AmiriItalicIni";src:url("amiri-italic.woff") format("woff");font-display:swap}
 /* "Made with love by" signature, shared by all templates. Plain text, links to the store's template page. */
 .footer__credit.made{display:block;margin:30px auto 0;max-width:420px;padding:6px 10px;text-align:center;text-decoration:none;background:none;box-shadow:none;border:0;font-size:inherit;color:#6b2a3c;-webkit-tap-highlight-color:transparent}
 .footer__credit.made *{text-decoration:none}
@@ -9,3 +12,19 @@
 .made__s{display:block;font-size:17px;color:#85606b;font-style:italic;margin-top:2px}
 html.lang-en .made__t{font-family:Georgia,"Times New Roman",serif;font-size:19px}
 html.lang-en .made__b{letter-spacing:.3em;padding-inline-start:.3em}
+
+/* ornate monogram for a one-letter name (no ring) */
+.ini{display:inline-block;position:relative;min-width:1em;margin:0 .14em;padding:0 .08em .22em;line-height:1.2;font-family:"Amiri",serif;font-weight:700;font-size:1.6em;
+  background:linear-gradient(135deg,#f1dca3 0%,#c9a45e 30%,#8a6a2c 55%,#e0c585 80%,#b3925a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.6)) drop-shadow(0 2px 3px rgba(120,90,40,.3))}
+.ini::before{content:"";position:absolute;left:-4%;right:-4%;bottom:.12em;height:1px;background:linear-gradient(90deg,transparent,#b3925a 30%,#b3925a 70%,transparent);-webkit-text-fill-color:initial;pointer-events:none}
+.ini::after{content:"";position:absolute;left:50%;bottom:.1em;width:.11em;height:.11em;transform:translate(-50%,50%) rotate(45deg);background:#b3925a;box-shadow:0 0 0 .05em rgba(255,255,255,.85);-webkit-text-fill-color:initial;pointer-events:none}
+h1.names.reveal .ini,.opening__names .ini{font-size:.95em;margin:0 .05em}
+.env-letter__names .ini{font-size:1.2em}
+
+.ini--imp{font-family:"ImperialScript","Amiri",serif;font-weight:400;font-size:2.1em;line-height:1.05;padding-bottom:.18em}
+.ini--play{font-family:"PlayballIni","Amiri",serif;font-weight:400;font-size:1.8em;line-height:1.1;padding-bottom:.2em}
+.ini--ital{font-family:"AmiriItalicIni","Amiri",serif;font-weight:700;font-size:1.65em}
+h1.names.reveal .ini--imp,.opening__names .ini--imp{font-size:1.15em}
+h1.names.reveal .ini--play,.opening__names .ini--play{font-size:1em}
+h1.names.reveal .ini--ital,.opening__names .ini--ital{font-size:.95em}

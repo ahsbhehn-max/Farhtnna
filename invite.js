@@ -39,7 +39,7 @@
     if (raw) {
       window.InviteRaw = raw;
       var d = {
-        g: str(raw.g, 30), b: str(raw.b, 30), v: str(raw.v, 60), nv: raw.nv ? 1 : 0, k: str(raw.k, 30),
+        g: str(raw.g, 30), b: str(raw.b, 30), v: str(raw.v, 60), nv: raw.nv ? 1 : 0, lf: ['imp', 'play', 'ital'].indexOf(raw.lf) >= 0 ? raw.lf : '', k: str(raw.k, 30),
         y: int(raw.y, 2024, 2100), m: int(raw.m, 1, 12), d: int(raw.d, 1, 31),
         h: int(raw.h, 0, 23), i: int(raw.i, 0, 59),
         w: String(raw.w || '').replace(/\D/g, ''), mu: raw.mu ? 1 : 0,
@@ -115,6 +115,24 @@
     }
     evs.forEach(function (n) { window.addEventListener(n, start, { capture: true, passive: true }); });
   }
+
+
+  /* A name may be just one letter (an initial): show it as an ornate monogram. Runs after the template has bound the names. */
+  function decorateInitials() {
+    document.querySelectorAll('[data-bind="groom"],[data-bind="bride"],[data-bind="names"]').forEach(function (el) {
+      if (el.querySelector('.ini')) return;
+      var t = el.textContent.trim(), parts = el.getAttribute('data-bind') === 'names' ? t.split(/\s*&\s*/) : [t];
+      if (!parts.some(function (p) { return Array.from(p).length === 1; })) return;
+      el.textContent = '';
+      parts.forEach(function (p, n) {
+        if (n) el.appendChild(document.createTextNode(' & '));
+        if (Array.from(p).length === 1) { var s = document.createElement('span'); s.className = 'ini' + (data && data.lf ? ' ini--' + data.lf : ''); s.textContent = p; el.appendChild(s); }
+        else el.appendChild(document.createTextNode(p));
+      });
+    });
+  }
+  window.addEventListener('load', decorateInitials);
+  setTimeout(decorateInitials, 600);
 
   document.addEventListener('DOMContentLoaded', function () {
     var st = document.createElement('style');
