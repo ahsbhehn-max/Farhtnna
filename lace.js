@@ -114,7 +114,7 @@
       shortDate: CONFIG.date.day + ' · ' + pad2(CONFIG.date.month) + ' · ' + CONFIG.date.year
     };
     $$('[data-bind]').forEach(el => { const v = map[el.dataset.bind]; if (v != null) el.textContent = v; });
-    if (!window.InviteRaw && !/[?&](d|i)=/.test(location.search)) $$('.kicker,.veil__kicker').forEach(k => { k.textContent = L ? L.kicker : 'أفراح آل عياش'; });
+    if (L && !(window.InviteRaw && window.InviteRaw.k)) $$('.kicker,.veil__kicker').forEach(k => { k.textContent = L.kicker; });
     document.title = L ? L.title(CONFIG.groom, CONFIG.bride) : 'ليلتنا | دعوة زفاف ' + CONFIG.groom + ' و' + CONFIG.bride;
     const mt = $('.section--calendar .section__title');
     if (mt) mt.textContent = MONTHS[CONFIG.date.month - 1] + ' ' + CONFIG.date.year;
