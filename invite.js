@@ -20,7 +20,7 @@
      Fetched synchronously so the template scripts, which run right after, already see the data. */
   function fetchInvite(id) {
     var C = window.STORE_CONFIG || {};
-    if (!/^[A-Za-z0-9]{8,40}$/.test(id) || !C.supabaseUrl || !C.anonKey) throw new Error('bad');
+    if (!/^[A-Za-z0-9-]{3,41}$/.test(id) || !C.supabaseUrl || !C.anonKey) throw new Error('bad');
     var x = new XMLHttpRequest();
     x.open('POST', C.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/get_invite', false);
     x.setRequestHeader('apikey', C.anonKey); x.setRequestHeader('Authorization', 'Bearer ' + C.anonKey); x.setRequestHeader('Content-Type', 'application/json');
@@ -33,13 +33,14 @@
 
   try {
     var sp = new URLSearchParams(location.search), q = sp.get('d'), iid = sp.get('i');
+    if (iid && sp.get('p') === '1' && /^[A-Za-z0-9-]{3,41}$/.test(iid)) { try { history.replaceState(null, '', '/' + iid + location.hash); } catch (e0) {} }   // show the clean link
     var raw = null;
     if (iid) raw = fetchInvite(iid);          // saved invitation (short permanent link)
     else if (q) raw = JSON.parse(decode(q));  // self-contained link
     if (raw) {
       window.InviteRaw = raw;
       var d = {
-        g: str(raw.g, 30), b: str(raw.b, 30), v: str(raw.v, 60), nv: raw.nv ? 1 : 0, lf: ['imp', 'play', 'ital'].indexOf(raw.lf) >= 0 ? raw.lf : '', k: str(raw.k, 30),
+        g: str(raw.g, 30), b: str(raw.b, 30), v: str(raw.v, 60), nv: raw.nv ? 1 : 0, ph: (Array.isArray(raw.ph) ? raw.ph : []).map(String).filter(function (u) { return /^https:\/\/[^\s<>"'\\]{8,300}$/.test(u); }).slice(0, 20), lf: ['imp', 'play', 'ital'].indexOf(raw.lf) >= 0 ? raw.lf : '', k: str(raw.k, 30),
         y: int(raw.y, 2024, 2100), m: int(raw.m, 1, 12), d: int(raw.d, 1, 31),
         h: int(raw.h, 0, 23), i: int(raw.i, 0, 59),
         w: String(raw.w || '').replace(/\D/g, ''), mu: raw.mu ? 1 : 0,
@@ -47,7 +48,7 @@
         yt: /^[\w-]{11}$/.test(String(raw.yt || '')) ? String(raw.yt) : '',
         bt: /^\d{6,12}:[A-Za-z0-9_-]{30,50}$/.test(String(raw.bt || '')) ? String(raw.bt) : '',
         bc: /^-?\d{4,15}$/.test(String(raw.bc || '')) ? String(raw.bc) : '',
-        cr: raw.cr ? 1 : 0, bs: (raw.bs === 0 || raw.bs === '0') ? 0 : 1, l: raw.l === 'en' ? 'en' : '',
+        cr: raw.cr ? 1 : 0, rv: (raw.rv === 0 || raw.rv === '0') ? 0 : 1, bs: (raw.bs === 0 || raw.bs === '0') ? 0 : 1, l: raw.l === 'en' ? 'en' : '',
         im: (function (o) { var r = {}; if (o && typeof o === 'object') ['couple', 'band', 'rings', 'seal'].forEach(function (k) { var u = String(o[k] || ''); if (/^https:\/\/[^\s<>"'\\]{8,300}$/.test(u)) r[k] = u; }); return r; })(raw.im),
         f: str(raw.f, 40), gf: str(raw.gf, 40), bf: str(raw.bf, 40), a: str(raw.a, 90), t: String(raw.t == null ? '' : raw.t).replace(/[\u0000-\u0008\u000b-\u001f<>]/g, '').trim().slice(0, 400)
       };
@@ -134,6 +135,41 @@
   window.addEventListener('load', decorateInitials);
   setTimeout(decorateInitials, 600);
 
+
+  /* Optional photo strip: swipe sideways, tap to enlarge. Sits before the countdown so it never takes over the page. */
+  function buildGallery(list) {
+    var anchor = document.getElementById('countdown-section'); if (!anchor || !list.length) return;
+    var L = window.I18N, sec = document.createElement('section'); sec.className = 'gal' + (list.length === 1 ? ' gal--1' : '');
+    var h = document.createElement('h2'); h.className = 'gal__t'; h.textContent = L ? 'Our moments' : 'لحظاتنا'; sec.appendChild(h);
+    var tr = document.createElement('div'); tr.className = 'gal__track';
+    list.forEach(function (u, n) {
+      var it = document.createElement('button'); it.type = 'button'; it.className = 'gal__it'; it.setAttribute('aria-label', (L ? 'Photo ' : 'صورة ') + (n + 1));
+      var im = document.createElement('img'); im.src = u; im.alt = ''; im.loading = n < 2 ? 'eager' : 'lazy'; im.decoding = 'async'; it.appendChild(im);
+      it.addEventListener('click', function () { openBox(u); }); tr.appendChild(it);
+      im.addEventListener('error', function () { it.remove(); });
+    });
+    sec.appendChild(tr);
+    if (list.length > 1) {
+      var dots = document.createElement('div'); dots.className = 'gal__dots'; dots.setAttribute('aria-hidden', 'true');
+      list.forEach(function () { dots.appendChild(document.createElement('i')); }); sec.appendChild(dots);
+      var hint = document.createElement('p'); hint.className = 'gal__hint'; hint.textContent = L ? 'Swipe to see more' : 'اسحبوا لرؤية المزيد'; sec.appendChild(hint);
+      var ds = dots.children; ds[0].className = 'on';
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var k = Array.prototype.indexOf.call(tr.children, e.target); for (var j = 0; j < ds.length; j++) ds[j].className = j === k ? 'on' : ''; } }); }, { root: tr, threshold: 0.6 });
+        Array.prototype.forEach.call(tr.children, function (c) { io.observe(c); });
+      }
+    }
+    anchor.parentNode.insertBefore(sec, anchor);
+  }
+  function openBox(u) {
+    var b = document.createElement('div'); b.className = 'gal__box'; b.setAttribute('role', 'dialog');
+    var im = document.createElement('img'); im.src = u; im.alt = ''; b.appendChild(im);
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'gal__x'; x.setAttribute('aria-label', 'close'); x.textContent = '×'; b.appendChild(x);
+    function close() { b.remove(); document.removeEventListener('keydown', key); }
+    function key(e) { if (e.key === 'Escape') close(); }
+    b.addEventListener('click', close); document.addEventListener('keydown', key); document.body.appendChild(b);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var st = document.createElement('style');
     st.textContent = '.invite-wa{display:inline-block;margin-top:18px;padding:12px 26px;border-radius:999px;background:#3b2a30;color:#fff;text-decoration:none;font-size:19px}.invite-wa:hover{opacity:.9}.invite-family{display:block!important;justify-content:center;font-weight:700;font-size:clamp(22px,5.5vw,30px)!important;line-height:1.6;margin:4px 0 8px;color:var(--gold-d,var(--rose-700,#96763f))}.invite-family::before,.invite-family::after{display:none!important}.is-long p{font-size:clamp(18px,4.6vw,24px)!important}.yt-mini{position:fixed;left:0;bottom:0;width:200px;height:200px;opacity:0;pointer-events:none;z-index:-1}.yt-mini iframe{width:200px;height:200px}.yt-btn{position:fixed;z-index:9999;bottom:14px;inset-inline-start:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.92);color:#2c2724;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15)}.yt-btn.off{opacity:.55;text-decoration:line-through}.invite-parents{margin:6px auto 10px;max-width:340px;text-align:center;font-size:18px;line-height:1.8;color:inherit}.invite-parents p{margin:4px 0}.invite-parents b{color:var(--gold-d,var(--rose-700,#96763f))}.invite-bad{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#fff;color:#2c2724;text-align:center;padding:30px;font-size:24px;line-height:2}';
@@ -144,6 +180,7 @@
       document.documentElement.classList.remove('is-locked');
     }
     if (data && !data.bs) document.querySelectorAll('.bismillah').forEach(function (e) { e.remove(); });
+    if (data && data.ph && data.ph.length) buildGallery(data.ph);
     if (data && data.nv) {                         // hide the venue everywhere
       document.querySelectorAll('[data-bind="venue"]').forEach(function (e) {
         var li = e.closest('li'); if (li) { li.remove(); return; }
@@ -157,7 +194,7 @@
       tl.forEach(function (t) { var s = t.nodeValue.replace(/\s+/g, ' ').trim(); if (s === 'دعوة فرح' || s === 'دعوة زفاف' || s === 'Wedding Invitation') t.nodeValue = data.k; });
     }
     if (data && data.yt) youtubeMusic(data.yt);
-    if (data && !data.w && !(data.bt && data.bc)) { var s = document.getElementById('rsvp-section'); if (s) s.remove(); }
+    if (data && (!data.rv || (!data.w && !(data.bt && data.bc)))) { var s = document.getElementById('rsvp-section'); if (s) s.remove(); }
     if (data && !data.cr) document.querySelectorAll('.footer__credit').forEach(function (e) { e.remove(); });
     if (data && data.f) {                          // optional family / host line, e.g. «أفراح آل عياش»
       ['.veil__kicker', '.kicker', '.invite-kicker'].forEach(function (sel) {

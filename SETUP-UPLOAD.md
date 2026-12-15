@@ -91,3 +91,35 @@ grant execute on function public.create_invite(jsonb), public.get_invite(text), 
 بعدها كل دعوة جديدة بتاخد رابط قصير مثل `white.html?i=abc123...` وبتنحفظ بقائمة «دعواتي» بلوحة الأدمن. التعديل بيحدّث نفس الرابط.
 
 ملاحظة: مفتاح التعديل بيتخزّن بمتصفحك فقط (مع القائمة)، فخذ «نسخة احتياطية» من لوحة الأدمن من وقت لوقت.
+
+
+---
+
+## إضافة: رابط قصير باسم العروسين (مثل liltana.store/ahmad-sara)
+
+شغّل هذا الكود مرة وحدة بـ **SQL Editor** (بيحدّث دالة إنشاء الدعوة عشان تقبل اسم الرابط):
+
+```sql
+drop function if exists public.create_invite(jsonb);
+
+create or replace function public.create_invite(p_data jsonb, p_slug text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_id text; v_key text;
+begin
+  if p_data is null or pg_column_size(p_data) > 20000 then raise exception 'bad data'; end if;
+  v_key := replace(gen_random_uuid()::text,'-','');
+  if p_slug is not null then
+    if p_slug !~ '^[a-z0-9][a-z0-9-]{2,40}$' or p_slug in ('admin','index','white','pink','lace','store','404') then
+      raise exception 'bad slug';
+    end if;
+    insert into invites(id, edit_key, data) values (p_slug, v_key, p_data) returning id into v_id;
+  else
+    insert into invites(edit_key, data) values (v_key, p_data) returning id into v_id;
+  end if;
+  return jsonb_build_object('id', v_id, 'key', v_key);
+end $$;
+
+grant execute on function public.create_invite(jsonb, text) to anon;
+```
+
+الصفحة `404.html` هي اللي بتفتح الدعوة لما حدا يدخل على `liltana.store/ahmad-sara`، وبعدها العنوان بيضل نظيف بالمتصفح.

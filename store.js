@@ -53,8 +53,19 @@
   }
   function err(id, msg) { $('#e-' + id).textContent = msg || ''; return !msg; }
 
+  /* ---- clean link: liltana.store/ahmad-sara ---- */
+  var AR = { 'ا': 'a', 'أ': 'a', 'إ': 'e', 'آ': 'a', 'ء': 'a', 'ؤ': 'o', 'ئ': 'e', 'ى': 'a', 'ب': 'b', 'ت': 't', 'ث': 'th', 'ج': 'j', 'ح': 'h', 'خ': 'kh', 'د': 'd', 'ذ': 'th', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'sh', 'ص': 's', 'ض': 'd', 'ط': 't', 'ظ': 'z', 'ع': 'a', 'غ': 'gh', 'ف': 'f', 'ق': 'q', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'ة': 'a', 'و': 'w', 'ي': 'y' };
+  function latin(t) { return t.toLowerCase().split('').map(function (c) { return AR[c] != null ? AR[c] : c; }).join('').replace(/[^a-z0-9]+/g, ''); }
+  function suggestSlug() { var g = latin($('#g').value), b = latin($('#b').value); var s = (g && b) ? g + '-' + b : (g || b || ''); return s.slice(0, 40); }
+  var slugTouched = false, slugRoot = (new URL('./', location.href).pathname === '/');
+  $('#slug-pre').textContent = location.host + '/';
+  $('#slug').addEventListener('input', function () { slugTouched = true; this.value = this.value.toLowerCase().replace(/[^a-z0-9-]/g, ''); err('slug', ''); });
+  ['g', 'b'].forEach(function (id) { $('#' + id).addEventListener('input', function () { if (!slugTouched && !editing) $('#slug').value = suggestSlug(); }); });
+  if (!slugRoot) $('#slug-box').hidden = true;      // clean links need the site to be on a domain root
+
+  function tpl0() { return document.querySelector('input[name=tpl]:checked').value; }
   /* ---- saved invitations: permanent short link (Supabase table via functions) + local list ---- */
-  var LS = 'laylatna:invites', editing = null, buildIm = function () {}, IMG = {};
+  var LS = 'laylatna:invites', editing = null, buildIm = function () {}, IMG = {}, PH = [], renderPh = function () {};
   var SC = window.STORE_CONFIG || {}, DB = !!(SC.supabaseUrl && SC.anonKey);
   function loadList() { try { var l = JSON.parse(localStorage.getItem(LS) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
   function storeList(l) { try { localStorage.setItem(LS, JSON.stringify(l)); } catch (e) {} }
@@ -65,6 +76,7 @@
   var NAMES = { white: 'الأبيض الأنيق', pink: 'الوردي الملكي', lace: 'الدانتيل الملكي' };
   function linkFor(it) {
     var u = new URL(it.tpl + '.html', location.href); u.hash = '';
+    if (it.id && it.pretty && slugRoot) return location.origin + '/' + it.id;
     u.search = it.id ? '?i=' + it.id : '?d=' + b64url(JSON.stringify(it.payload)); return u.href;
   }
   function showResult(it, note) {
@@ -81,15 +93,21 @@
   }
   function saveInvite(tpl, payload) {
     var sub = $('#sub'), old = sub.textContent; sub.disabled = true; sub.textContent = 'جاري الحفظ…';
-    var base = editing ? { lid: editing.lid, id: editing.id, key: editing.key } : { lid: String(Date.now()) + Math.random().toString(16).slice(2, 6), id: '', key: '' };
-    function done(it, note) { it.tpl = tpl; it.payload = payload; it.t = Date.now(); remember(it); showResult(it, note); stopEditing(); sub.disabled = false; sub.textContent = old; }
+    var slug = (!editing && slugRoot) ? ($('#slug').value.trim() || suggestSlug()) : '';
+    if (slug.length < 3) slug = '';
+    if (slug && !/^[a-z0-9][a-z0-9-]{2,40}$/.test(slug)) { sub.disabled = false; sub.textContent = old; err('slug', 'اكتب 3 أحرف أو أكثر: إنجليزي وأرقام وشرطة'); $('#slug').focus(); return; }
+    var base = editing ? { lid: editing.lid, id: editing.id, key: editing.key, pretty: editing.pretty } : { lid: String(Date.now()) + Math.random().toString(16).slice(2, 6), id: '', key: '' };
+    function done(it, note) { it.pretty = base.pretty || it.pretty || (!!slug && it.id === slug); it.tpl = tpl; it.payload = payload; it.t = Date.now(); remember(it); showResult(it, note); stopEditing(); sub.disabled = false; sub.textContent = old; }
     function fallback(why) { done({ lid: base.lid, id: '', key: '' }, why); }
     if (!DB) return fallback('انحفظت بالقائمة، لكن بدون رابط ثابت (ما في ربط Supabase).');
     var p = (editing && editing.id && editing.key)
       ? rpc('update_invite', { p_id: editing.id, p_key: editing.key, p_data: payload }).then(function (ok) { if (ok !== true) throw new Error('key'); return { id: editing.id, key: editing.key }; })
-      : rpc('create_invite', { p_data: payload }).then(function (r) { if (!r || !r.id) throw new Error('bad'); return { id: r.id, key: r.key }; });
+      : rpc('create_invite', slug ? { p_data: payload, p_slug: slug } : { p_data: payload }).then(function (r) { if (!r || !r.id) throw new Error('bad'); return { id: r.id, key: r.key }; });
     p.then(function (r) { done({ lid: base.lid, id: r.id, key: r.key }, editing && editing.id ? 'تم حفظ التعديلات، والرابط ما تغيّر.' : ''); })
-     .catch(function (e) { fallback(editing && editing.id ? 'ما انحفظ التعديل على الرابط الثابت (' + e.message + '). هاد رابط مباشر جديد.' : 'ما انحفظت على السيرفر (' + e.message + ')، فهاد رابط مباشر. شغّل كود SQL من SETUP-UPLOAD.md عشان تصير الروابط ثابتة وقابلة للتعديل.'); });
+          .catch(function (e) {
+       if (!editing && slug && (e.message === '400' || e.message === '409')) { sub.disabled = false; sub.textContent = old; err('slug', 'هالاسم مستخدم لدعوة ثانية، غيّره (مثلاً أضف السنة: ahmad-sara-2027)'); $('#slug').focus(); return; }
+       if (!editing && slug && e.message === '404') { sub.disabled = false; sub.textContent = old; err('slug', 'لازم تحدّث كود SQL (قسم الرابط القصير بملف SETUP-UPLOAD.md) عشان تشتغل الروابط القصيرة'); return; }
+       fallback(editing && editing.id ? 'ما انحفظ التعديل على الرابط الثابت (' + e.message + '). هاد رابط مباشر جديد.' : 'ما انحفظت على السيرفر (' + e.message + ')، فهاد رابط مباشر. شغّل كود SQL من SETUP-UPLOAD.md عشان تصير الروابط ثابتة وقابلة للتعديل.'); });
   }
   function renderList() {
     var l = loadList(), box = $('#mine-list'); box.innerHTML = ''; $('#mine-empty').hidden = l.length > 0; $('#bk-row').hidden = l.length === 0;
@@ -116,16 +134,16 @@
     setv('g', p.g); setv('b', p.b); setv('v', p.v); $('#nv').checked = !!p.nv; setv('k', p.k); (document.querySelector('input[name=lf][value="' + (p.lf || '') + '"]') || document.querySelector('input[name=lf]')).checked = true; setv('f2', p.f); setv('gf', p.gf); setv('bf', p.bf);
     var pd = function (n) { return n < 10 ? '0' + n : String(n); };
     setv('date', p.y ? p.y + '-' + pd(p.m) + '-' + pd(p.d) : ''); setv('time', pd(p.h || 0) + ':' + pd(p.i || 0));
-    $('#mode').value = p.w ? 'wa' : (p.bt ? 'tg' : 'none'); setv('w', p.w); setv('bt', p.bt); setv('bc', p.bc);
+    $('#rv').checked = p.rv !== 0; $('#mode').value = p.w ? 'wa' : (p.bt ? 'tg' : 'none'); setv('w', p.w); setv('bt', p.bt); setv('bc', p.bc);
     setv('s', p.yt ? 'https://youtu.be/' + p.yt : (p.s || '')); $('#mu').checked = !!p.mu;
     $('#cr').checked = p.cr !== 0; $('#bs').checked = p.bs !== 0; setv('t', p.t); setv('ac', p.a);
     document.querySelector('input[name=lang][value=' + (p.l === 'en' ? 'en' : 'ar') + ']').checked = true;
-    IMG = JSON.parse(JSON.stringify(p.im || {})); buildIm(it.tpl);
+    IMG = JSON.parse(JSON.stringify(p.im || {})); buildIm(it.tpl); PH = (p.ph || []).slice(); renderPh();
     $('#editing').hidden = false; $('#editing-t').textContent = 'تعدّل دعوة ' + (p.g || '') + ' & ' + (p.b || '') + (it.id ? ' (الرابط ما رح يتغير)' : ' (رابط مباشر: التعديل بيعطي رابط جديد)');
-    $('#sub').textContent = 'احفظ التعديلات'; $('#f').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('#slug-box').hidden = true; $('#sub').textContent = 'احفظ التعديلات'; $('#f').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  function stopEditing() { editing = null; $('#editing').hidden = true; $('#sub').textContent = 'أنشئ دعوتي'; }
-  $('#editing-x').addEventListener('click', function () { stopEditing(); $('#f').reset(); IMG = {}; var c = document.querySelector('input[name=tpl]:checked'); buildIm(c ? c.value : 'white'); });
+  function stopEditing() { editing = null; slugTouched = false; $('#slug').value = ''; $('#slug-box').hidden = !slugRoot; $('#editing').hidden = true; $('#sub').textContent = 'أنشئ دعوتي'; }
+  $('#editing-x').addEventListener('click', function () { stopEditing(); $('#f').reset(); IMG = {}; PH = []; renderPh(); var c = document.querySelector('input[name=tpl]:checked'); buildIm(c ? c.value : 'white'); });
   $('#bk-copy').addEventListener('click', function () { var j = JSON.stringify(loadList()); (navigator.clipboard ? navigator.clipboard.writeText(j) : Promise.reject()).then(function () { $('#bk-copy').textContent = 'تم النسخ ✓'; }, function () { window.prompt('انسخ النص واحفظه:', j); }); });
   $('#bk-load').addEventListener('click', function () {
     var t = window.prompt('الصق النسخة الاحتياطية هون:'); if (!t) return;
@@ -137,7 +155,7 @@
   $('#f').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var g = $('#g').value.trim(), b = $('#b').value.trim(), v = $('#v').value.trim();
-    var date = $('#date').value, time = $('#time').value, mode = $('#mode').value;
+    var date = $('#date').value, time = $('#time').value, mode = $('#rv').checked ? $('#mode').value : 'none';
     var w = $('#w').value.replace(/\D/g, ''), bt = $('#bt').value.trim(), bc = $('#bc').value.trim();
     var ok = true, first = null;
     function chk(id, cond, msg) { var r = err(id, cond ? '' : msg); if (!r && !first) first = $('#' + id); ok = ok && r; }
@@ -154,10 +172,11 @@
     var dp = date.split('-'), tp = time.split(':');
     var payload = { g: g, b: b, v: nv ? '' : v, y: +dp[0], m: +dp[1], d: +dp[2], h: +tp[0], i: +tp[1], mu: $('#mu').checked ? 1 : 0 };
     var fam = $('#f2').value.trim(), txt = $('#t').value.trim();
-    payload.cr = $('#cr').checked ? 1 : 0; if (!$('#bs').checked) payload.bs = 0;
+    payload.tpl = tpl0(); payload.cr = $('#cr').checked ? 1 : 0; if (!$('#rv').checked) payload.rv = 0; if (!$('#bs').checked) payload.bs = 0;
     if (mode === 'wa') payload.w = w; if (mode === 'tg') { payload.bt = bt; payload.bc = bc; }
     if (yt) payload.yt = yt; else if (song) payload.s = song;
     if (nv) payload.nv = 1; var kk = $('#k').value.trim(); if (kk) payload.k = kk;
+    if (PH.length) payload.ph = PH.slice(0, 20);
     var lf = document.querySelector('input[name=lf]:checked').value; if (lf) payload.lf = lf;
     var gf = $('#gf').value.trim(), bf = $('#bf').value.trim(); if (gf) payload.gf = gf; if (bf) payload.bf = bf;
     if (fam) payload.f = fam; if (txt) payload.t = txt;
@@ -218,6 +237,52 @@
     buildIm = build;
     var cur = document.querySelector('input[name=tpl]:checked'); build(cur ? cur.value : 'white');
     document.querySelectorAll('input[name=tpl]').forEach(function (r) { r.addEventListener('change', function () { IMG = {}; build(r.value); }); });
+  })();
+  /* ---- couple photos (many): compress, upload to the images bucket, keep the URLs ---- */
+  (function () {
+    var C = window.STORE_CONFIG || {}; if (!(C.supabaseUrl && C.anonKey)) return;
+    var box = $('#ph-box'), list = $('#ph-list'), inp = $('#ph-in'), msg = $('#ph-msg'), btn = $('#ph-btn'), busy = false, MAX = 20;
+    var base = C.supabaseUrl.replace(/\/$/, ''), bucket = C.imageBucket || 'images'; box.hidden = false;
+    function shrink(f) {
+      return new Promise(function (ok, no) {
+        var u = URL.createObjectURL(f), im = new Image();
+        im.onload = function () {
+          var k = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+          c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(u); c.toBlob(function (b) { b ? ok(b) : no(); }, 'image/jpeg', 0.85);
+        };
+        im.onerror = function () { URL.revokeObjectURL(u); no(); }; im.src = u;
+      });
+    }
+    function up(blob) {
+      var id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2), path = id + '.jpg';
+      return fetch(base + '/storage/v1/object/' + bucket + '/' + path, { method: 'POST', headers: { apikey: C.anonKey, Authorization: 'Bearer ' + C.anonKey, 'Content-Type': 'image/jpeg', 'x-upsert': 'false' }, body: blob })
+        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return base + '/storage/v1/object/public/' + bucket + '/' + path; });
+    }
+    renderPh = function () {
+      list.innerHTML = '';
+      PH.forEach(function (u, n) {
+        var d = document.createElement('div'); d.className = 'ph__it'; var im = document.createElement('img'); im.src = u; im.alt = ''; d.appendChild(im);
+        var x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'حذف'); x.addEventListener('click', function () { PH.splice(n, 1); renderPh(); }); d.appendChild(x);
+        if (n > 0) { var m = document.createElement('button'); m.type = 'button'; m.className = 'ph__mv'; m.textContent = '‹'; m.setAttribute('aria-label', 'قدّم'); m.addEventListener('click', function () { var t = PH[n - 1]; PH[n - 1] = PH[n]; PH[n] = t; renderPh(); }); d.appendChild(m); }
+        list.appendChild(d);
+      });
+      btn.textContent = PH.length ? 'أضف صور ثانية (' + PH.length + '/' + MAX + ')' : 'أضف صور من جوالك';
+    };
+    btn.addEventListener('click', function () { if (!busy) inp.click(); });
+    inp.addEventListener('change', function () {
+      var fs = Array.prototype.slice.call(inp.files || []).filter(function (f) { return /^image\//.test(f.type); }); inp.value = '';
+      if (!fs.length) return; var room = MAX - PH.length; if (room <= 0) { msg.textContent = 'وصلت للحد الأقصى (20 صورة).'; return; }
+      var skipped = fs.length > room; fs = fs.slice(0, room); busy = true; btn.disabled = true; var done = 0, fail = 0;
+      fs.reduce(function (p, f) {
+        return p.then(function () { msg.textContent = 'جاري رفع الصور… ' + (done + fail + 1) + ' من ' + fs.length; return shrink(f).then(up).then(function (u) { PH.push(u); done++; renderPh(); }).catch(function (e) { fail++; }); });
+      }, Promise.resolve()).then(function () {
+        busy = false; btn.disabled = false;
+        msg.textContent = '✓ انرفع ' + done + ' صورة' + (fail ? '، وفشلت ' + fail + ' (تأكد من خطوة الصور في SETUP-UPLOAD.md)' : '') + (skipped ? '. الباقي ما انضاف لأن الحد 20.' : '.');
+      });
+    });
+    renderPh();
   })();
   /* ---- optional song upload (Supabase Storage) ---- */
   var CFG = window.STORE_CONFIG || {};

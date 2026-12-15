@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="store.css?v=5">
+  <link rel="stylesheet" href="store.css?v=8">
 </head>
 <body>
   <header class="top">
@@ -85,7 +85,12 @@
             <label><input type="radio" name="lf" value="play"><span class="fp__s f-play">A &amp; S</span><span class="fp__n">بلاي بول</span></label>
             <label><input type="radio" name="lf" value="ital"><span class="fp__s f-ital">A &amp; S</span><span class="fp__n">أميري مائل</span></label>
           </div></div>
+        <div class="field" id="slug-box"><label for="slug">رابط الدعوة <small>(اسم قصير بالإنجليزي)</small></label>
+          <div class="slugrow"><span dir="ltr" id="slug-pre"></span><input id="slug" dir="ltr" maxlength="40" placeholder="ahmad-sara" autocomplete="off"></div>
+          <p class="hint">هيك بيصير رابط الدعوة: اسم قصير بدون حروف طويلة. أحرف إنجليزية وأرقام وشرطة فقط. بيتولد لحاله من الأسماء وبتقدر تعدّله. بعد الإنشاء ما بيتغير.</p>
+          <p class="err" id="e-slug"></p></div>
         <div class="field"><label for="k">عنوان أعلى الدعوة <small>(اختياري)</small></label><input id="k" maxlength="30" placeholder="مثال: إعلان زفاف"><p class="hint">بدل عبارة «دعوة فرح». اتركه فاضي وبتضل العبارة الأصلية.</p></div>
+        <label class="check"><input type="checkbox" id="rv" checked><span>إظهار قسم تأكيد الحضور بالدعوة</span></label>
         <div class="field">
           <label for="mode">استلام ردود الحضور</label>
           <select id="mode"><option value="wa">على واتساب</option><option value="tg">على بوت تيليجرام</option><option value="none">بدون (بيختفي نموذج التأكيد)</option></select>
@@ -122,6 +127,13 @@
           <label>صور القالب <small>(اختياري، بدّل صور هالدعوة فقط)</small></label>
           <div id="im-list"></div>
           <p class="hint">اختر صورة من جوالك وبتنضغط وبتنرفع تلقائيًا. لو ما اخترت، بتظهر صورة القالب الأصلية.</p>
+        </div>
+        <div class="field" id="ph-box" hidden>
+          <label>صور العرسان <small>(اختياري)</small></label>
+          <input type="file" id="ph-in" accept="image/*" multiple hidden>
+          <button type="button" class="btn btn--line" id="ph-btn">أضف صور من جوالك</button>
+          <div class="ph" id="ph-list"></div>
+          <p class="hint" id="ph-msg">بتظهر بالدعوة كشريط صور قبل العدّ التنازلي، المدعو بيقلب فيها على الجنب وبيكبّر الصورة بالضغط. بتقدر تضيف لحد 20 صورة، وكل صورة بتنضغط تلقائيًا. لو ما أضفت، ما بيظهر شي.</p>
         </div>
         <div class="field" id="up-box" hidden>
           <label>أغنية من جوالك <small>(اختياري)</small></label>
@@ -160,6 +172,6 @@
     <p>للاستفسار أو لتصميم خاص: <a href="https://wa.me/970598893107" target="_blank" rel="noopener noreferrer">تواصل معنا على واتساب</a></p>
   </footer>
   <script src="store-config.js?v=6"></script>
-  <script src="store.js?v=11"></script>
+  <script src="store.js?v=14"></script>
 </body>
 </html>
