@@ -123,3 +123,22 @@ grant execute on function public.create_invite(jsonb, text) to anon;
 ```
 
 الصفحة `404.html` هي اللي بتفتح الدعوة لما حدا يدخل على `liltana.store/ahmad-sara`، وبعدها العنوان بيضل نظيف بالمتصفح.
+
+
+---
+
+## إضافة: حذف دعوة نهائيًا من لوحة الأدمن
+
+شغّل هذا الكود مرة وحدة بـ **SQL Editor**. بيضيف زر «حذف نهائي» بقائمة «دعواتي»، وبيحذف الدعوة ورابطها من السيرفر (فقط لمن معه مفتاح التعديل):
+
+```sql
+create or replace function public.delete_invite(p_id text, p_key text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from invites where id = p_id and edit_key = p_key;
+  return found;
+end $$;
+
+revoke all on function public.delete_invite(text, text) from public;
+grant execute on function public.delete_invite(text, text) to anon;
+```

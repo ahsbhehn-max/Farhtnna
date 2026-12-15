@@ -107,6 +107,11 @@
           .catch(function (e) {
        if (!editing && slug && (e.message === '400' || e.message === '409')) { sub.disabled = false; sub.textContent = old; err('slug', 'هالاسم مستخدم لدعوة ثانية، غيّره (مثلاً أضف السنة: ahmad-sara-2027)'); $('#slug').focus(); return; }
        if (!editing && slug && e.message === '404') { sub.disabled = false; sub.textContent = old; err('slug', 'لازم تحدّث كود SQL (قسم الرابط القصير بملف SETUP-UPLOAD.md) عشان تشتغل الروابط القصيرة'); return; }
+       if (editing && editing.id && editing.key) {
+         sub.disabled = false; sub.textContent = old;
+         window.alert('ما انحفظ التعديل (' + (e.message === 'key' ? 'مفتاح التعديل ما بيطابق هاي الدعوة، غالبًا انعملت من متصفح أو جوال ثاني' : e.message) + ').\nرابط الدعوة الثابت لسا سليم وما تغيّر، جرّب مرة ثانية.');
+         return;
+       }
        fallback(editing && editing.id ? 'ما انحفظ التعديل على الرابط الثابت (' + e.message + '). هاد رابط مباشر جديد.' : 'ما انحفظت على السيرفر (' + e.message + ')، فهاد رابط مباشر. شغّل كود SQL من SETUP-UPLOAD.md عشان تصير الروابط ثابتة وقابلة للتعديل.'); });
   }
   function renderList() {
@@ -114,7 +119,7 @@
     box.className = 'mine';
     l.forEach(function (it) {
       var p = it.payload || {}, d = document.createElement('div'); d.className = 'mine__it';
-      d.innerHTML = '<div class="mine__t"></div><div class="mine__s"></div><div class="mine__b"><a class="btn btn--line" target="_blank" rel="noopener">فتح</a><button type="button" class="btn btn--line" data-a="copy">نسخ الرابط</button><button type="button" class="btn btn--line" data-a="edit">تعديل</button><button type="button" class="btn btn--line btn--del" data-a="del">حذف من القائمة</button></div>';
+      d.innerHTML = '<div class="mine__t"></div><div class="mine__s"></div><div class="mine__b"><a class="btn btn--line" target="_blank" rel="noopener">فتح</a><button type="button" class="btn btn--line" data-a="copy">نسخ الرابط</button><button type="button" class="btn btn--line" data-a="edit">تعديل</button><button type="button" class="btn btn--line btn--del" data-a="del">حذف من القائمة</button>' + (it.id && it.key ? '<button type="button" class="btn btn--line btn--del" data-a="purge">حذف نهائي</button>' : '') + '</div>';
       d.querySelector('.mine__t').textContent = (p.g || '') + ' & ' + (p.b || '');
       d.querySelector('.mine__s').textContent = (NAMES[it.tpl] || it.tpl) + ' · ' + (p.d || '') + '/' + (p.m || '') + '/' + (p.y || '') + ' · ' + (it.id ? 'رابط ثابت' : 'رابط مباشر');
       d.querySelector('a').href = linkFor(it);
@@ -122,6 +127,12 @@
         var a = e.target.getAttribute && e.target.getAttribute('data-a'); if (!a) return;
         if (a === 'copy') { var u = linkFor(it); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { e.target.textContent = 'تم النسخ ✓'; }, function () { window.prompt('انسخ الرابط:', u); }); }
         if (a === 'edit') startEditing(it);
+        if (a === 'purge' && window.confirm('بتنحذف الدعوة نهائيًا ورابطها بيوقف يشتغل، ولا يمكن التراجع. متأكد؟')) {
+          rpc('delete_invite', { p_id: it.id, p_key: it.key }).then(function (ok) {
+            if (ok !== true) throw new Error('key');
+            storeList(loadList().filter(function (x) { return x.lid !== it.lid; })); renderList();
+          }).catch(function (er) { window.alert('ما انحذفت (' + er.message + ').' + (er.message === '404' ? '\nلازم تشغّل كود SQL الخاص بالحذف من ملف SETUP-UPLOAD.md.' : '')); });
+        }
         if (a === 'del' && window.confirm('بتنحذف من القائمة بس، والرابط بيضل شغال. متأكد؟')) { storeList(loadList().filter(function (x) { return x.lid !== it.lid; })); renderList(); }
       });
       box.appendChild(d);
