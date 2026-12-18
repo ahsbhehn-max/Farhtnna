@@ -73,7 +73,7 @@
     return fetch(SC.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SC.anonKey, Authorization: 'Bearer ' + SC.anonKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
   }
-  var NAMES = { white: 'الأبيض الأنيق', pink: 'الوردي الملكي', lace: 'الدانتيل الملكي', midnight: 'ليلة آرت ديكو', garden: 'حديقة أمالفي', terracotta: 'تيراكوتا مودرن' };
+  var NAMES = { white: 'الأبيض الأنيق', pink: 'الوردي الملكي', lace: 'الدانتيل الملكي', midnight: 'ليلة أونيكس', garden: 'حديقة زيتونية', terracotta: 'إيفوار مينيمال' };
   function linkFor(it) {
     var u = new URL(it.tpl + '.html', location.href); u.hash = '';
     if (it.id && it.pretty && slugRoot) return location.origin + '/' + it.id;
