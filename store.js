@@ -73,7 +73,7 @@
     return fetch(SC.supabaseUrl.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SC.anonKey, Authorization: 'Bearer ' + SC.anonKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
   }
-  var NAMES = { white: 'الأبيض الأنيق', pink: 'الوردي الملكي', lace: 'الدانتيل الملكي', midnight: 'ليلة الملوك', garden: 'حديقة الحب', sapphire: 'الياقوت الأزرق' };
+  var NAMES = { white: 'الأبيض الأنيق', pink: 'الوردي الملكي', lace: 'الدانتيل الملكي' };
   function linkFor(it) {
     var u = new URL(it.tpl + '.html', location.href); u.hash = '';
     if (it.id && it.pretty && slugRoot) return location.origin + '/' + it.id;
@@ -199,7 +199,7 @@
   });
   ['g','b','date','time','v','w','s','bt','bc'].forEach(function (id) { $('#' + id).addEventListener('input', function () { err(id, ''); }); });
   /* ---- optional template photos (Supabase Storage, bucket for images) ---- */
-  var SLOTS = { white: [['couple', 'صورة العروسين'], ['band', 'الصورة العريضة (الشموع)'], ['rings', 'صورة الخواتم'], ['seal', 'ختم الغلاف والنهاية']], lace: [['couple', 'صورة العروسين']], midnight: [['couple', 'صورة العروسين']], garden: [['couple', 'صورة العروسين']], sapphire: [['couple', 'صورة العروسين']] };
+  var SLOTS = { white: [['couple', 'صورة العروسين'], ['band', 'الصورة العريضة (الشموع)'], ['rings', 'صورة الخواتم'], ['seal', 'ختم الغلاف والنهاية']], lace: [['couple', 'صورة العروسين']] };
   (function () {
     var C = window.STORE_CONFIG || {}; if (!(C.supabaseUrl && C.anonKey)) return;
     var box = $('#im-box'), list = $('#im-list'), base = C.supabaseUrl.replace(/\/$/, ''), bucket = C.imageBucket || 'images';
