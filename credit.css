@@ -47,3 +47,9 @@ h1.names.reveal .ini--ital,.opening__names .ini--ital{font-size:.95em}
 .gal__x{position:absolute;top:12px;inset-inline-end:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:28px;line-height:1;cursor:pointer}
 @keyframes galIn{from{opacity:0}to{opacity:1}}
 @media (min-width:700px){.gal__it{flex-basis:260px}.gal__track{justify-content:center}}
+
+/* حرف واحد فقط (الثاني اسم كامل): بحجم الاسم ولونه، بدون زخرفة ذهبية */
+.ini.ini--mix,h1.names.reveal .ini.ini--mix,.opening__names .ini.ini--mix,.env-letter__names .ini.ini--mix{font-size:1.06em!important;margin:0 .03em!important;padding:0!important;min-width:0!important;line-height:inherit!important;background:none!important;color:inherit!important;-webkit-text-fill-color:inherit!important;filter:none!important}
+.ini.ini--mix::before,.ini.ini--mix::after{display:none!important}
+.ini--imp.ini--mix,h1.names.reveal .ini--imp.ini--mix,.opening__names .ini--imp.ini--mix{font-size:1.3em!important}
+.ini--play.ini--mix,h1.names.reveal .ini--play.ini--mix,.opening__names .ini--play.ini--mix{font-size:1.12em!important}

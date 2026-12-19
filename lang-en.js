@@ -50,7 +50,9 @@
     'اكتب اسمك الكريم': 'Write your name', 'العروسان': 'The couple', 'تشغيل أو إيقاف الموسيقى': 'Toggle music', 'مقدمة الدعوة': 'Invitation intro',
     'باقة ورد أبيض': 'Wedding flowers', 'قلب': 'Heart', 'العروسان يرقصان في قاعة ملكية تحت ثريا من الكريستال': 'The couple dancing in a royal hall under a crystal chandelier',
     'يسعدنا دعوتكم لمشاركتنا أجمل لحظات العمر': 'We are delighted to invite you to share the most beautiful moments of our lives',
-    'يسعدنا دعوتكم لمشاركتنا أجمل لحظات العمر.': 'We are delighted to invite you to share the most beautiful moments of our lives.'
+    'يسعدنا دعوتكم لمشاركتنا أجمل لحظات العمر.': 'We are delighted to invite you to share the most beautiful moments of our lives.',
+    'لأجمل يوم في حياتنا': 'To the most special day of our lives', 
+    'نتشرّف بدعوتكم لحضور حفل زفافنا': 'We joyfully invite you to our wedding'
   };
   var root = document.documentElement; root.lang = 'en'; root.dir = 'ltr'; root.classList.add('lang-en');
   function norm(t) { return t.replace(/\s+/g, ' ').trim(); }

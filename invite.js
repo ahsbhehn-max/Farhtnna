@@ -120,6 +120,8 @@
 
   /* A name may be just one letter (an initial): show it as an ornate monogram. Runs after the template has bound the names. */
   function decorateInitials() {
+    var one = function (v) { return Array.from(String(v || '').trim()).length === 1; };
+    var both = !!(data && one(data.g) && one(data.b));      // الاسمين حرفين => الشكل الكبير، حرف واحد بس => بحجم الاسم ولونه
     document.querySelectorAll('[data-bind="groom"],[data-bind="bride"],[data-bind="names"]').forEach(function (el) {
       if (el.querySelector('.ini')) return;
       var t = el.textContent.trim(), parts = el.getAttribute('data-bind') === 'names' ? t.split(/\s*&\s*/) : [t];
@@ -127,7 +129,7 @@
       el.textContent = '';
       parts.forEach(function (p, n) {
         if (n) el.appendChild(document.createTextNode(' & '));
-        if (Array.from(p).length === 1) { var s = document.createElement('span'); s.className = 'ini' + (data && data.lf ? ' ini--' + data.lf : ''); s.textContent = p; el.appendChild(s); }
+        if (Array.from(p).length === 1) { var s = document.createElement('span'); s.className = 'ini' + (data && data.lf ? ' ini--' + data.lf : '') + (both ? '' : ' ini--mix'); s.textContent = p; el.appendChild(s); }
         else el.appendChild(document.createTextNode(p));
       });
     });

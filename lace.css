@@ -232,3 +232,6 @@ img.hall{width:58%}
 .veil.is-opening .env__img{transform:translateY(22%) scale(.96);opacity:0}
 .env__card{left:9%;right:9%;top:9%;bottom:14%}
 .env__fam{z-index:4}
+
+/* رفع النص اللي على كرت الغلاف («دعوة فرح» والعنوان) شوي لفوق */
+.env .env__fam{bottom:16%}

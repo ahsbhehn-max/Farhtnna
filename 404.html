@@ -28,7 +28,7 @@ a{color:#7a2f45}
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
       if (!d || typeof d !== 'object') return lost();
-      var t = ['white', 'pink', 'lace'].indexOf(d.tpl) >= 0 ? d.tpl : 'white';
+      var t = ['white', 'pink', 'lace', 'sage'].indexOf(d.tpl) >= 0 ? d.tpl : 'white';
       location.replace('/' + t + '.html?i=' + encodeURIComponent(slug) + '&p=1');
     }).catch(lost);
 })();

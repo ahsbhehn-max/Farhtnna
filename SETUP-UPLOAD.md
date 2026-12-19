@@ -109,7 +109,7 @@ begin
   if p_data is null or pg_column_size(p_data) > 20000 then raise exception 'bad data'; end if;
   v_key := replace(gen_random_uuid()::text,'-','');
   if p_slug is not null then
-    if p_slug !~ '^[a-z0-9][a-z0-9-]{2,40}$' or p_slug in ('admin','index','white','pink','lace','store','404') then
+    if p_slug !~ '^[a-z0-9][a-z0-9-]{2,40}$' or p_slug in ('admin','index','white','pink','lace','sage','store','404') then
       raise exception 'bad slug';
     end if;
     insert into invites(id, edit_key, data) values (p_slug, v_key, p_data) returning id into v_id;
@@ -142,3 +142,6 @@ end $$;
 revoke all on function public.delete_invite(text, text) from public;
 grant execute on function public.delete_invite(text, text) to anon;
 ```
+
+
+> ملاحظة للقالب الأخضر: إذا كنت شغّلت كود `create_invite` من قبل، أعد تشغيله بعد إضافة `'sage'` لقائمة الأسماء المحجوزة (موجودة فيه هلأ) عشان ما حدا يحجز رابط /sage.
