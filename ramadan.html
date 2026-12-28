@@ -1,28 +1,68 @@
-<!doctype html>
-<html lang="ar" dir="rtl"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#061e1a"><meta name="description" content="بطاقة تهنئة رمضانية أنيقة من ليلتنا. شاركوا أحبّتكم أجواء الشهر المبارك.">
-<meta property="og:title" content="رمضان كريم | ليلتنا"><meta property="og:description" content="تهنئة رمضانية دافئة، تُهدى لمن تحب."><meta property="og:image" content="https://liltana.store/thumb-ramadan.svg">
-<title>رمضان كريم | ليلتنا</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="ramadan.css?v=2"></head>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رمضان كريم | ليلتنا</title>
+  <meta name="description" content="بطاقة تهنئة رمضانية إلكترونية فاخرة وتفاعلية من ليلتنا" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="ramadan.css" />
+</head>
 <body>
-<div class="ambient" aria-hidden="true"><span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><span class="spark s4">✧</span><span class="spark s5">✦</span><span class="spark s6">✧</span></div>
-<div class="opening" id="opening"><div class="opening-frame"><div class="opening-stars">✦　✧　✦</div><div class="opening-moon"><span></span></div><p class="opening-brand">لَيْلَتُنَا</p><p class="opening-kicker">تتشرف بمشاركتكم فرحة الشهر الفضيل</p><h1>رمضان كريم</h1><div class="opening-rule"><i></i>❈<i></i></div><button class="open-button" id="openButton" type="button"><span>افتح التهنئة</span><b>←</b></button><small>اضغط لفتح البطاقة وتشغيل الموسيقى</small></div></div>
-<div class="music-frame" aria-hidden="true"><iframe id="musicPlayer" title="موسيقى التهنئة" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-<main class="card" id="greetingCard" aria-hidden="true"><div class="card-border"></div>
-<div class="hanging-lantern lantern-left" aria-hidden="true"><span class="lantern-string"></span><span class="lantern-body">✧</span><span class="lantern-light"></span></div>
-<div class="hanging-lantern lantern-right" aria-hidden="true"><span class="lantern-string"></span><span class="lantern-body">✧</span><span class="lantern-light"></span></div>
-<div class="top-ornament" aria-hidden="true"><span>✦</span><i></i><span>☾</span><i></i><span>✦</span></div>
-<a class="brand" href="https://liltana.store/" target="_blank" rel="noopener">لَيْلَتُنَا</a>
-<div class="hero-moon" aria-hidden="true"><span></span><i>✦</i></div>
-<p class="eyebrow reveal">أهلاً بشهر الخير والبركة</p><h1 class="main-title reveal">رمضان <em>كريم</em></h1><div class="divider reveal"><span>❈</span></div>
-<p class="greeting reveal">إلى <strong id="toName">أحبّتنا</strong></p>
-<p class="message reveal" id="messageText">بمناسبة حلول شهر رمضان المبارك، نسأل الله أن يملأ أيامكم نوراً، وقلوبكم طمأنينة، وبيوتكم بركة، وأن يتقبّل منكم الصيام والقيام وصالح الأعمال.</p>
-<p class="wish reveal">كل عام وأنتم إلى الله أقرب، وبالخير أسعد</p><div class="signature reveal"><span>بكل المحبة،</span><strong id="fromName">أحمد</strong></div>
-<section class="countdown-panel reveal" aria-label="العد التنازلي لشهر رمضان"><p class="countdown-label">باقي على استقبال رمضان</p>
-<div class="countdown" id="countdown"><div class="time-unit"><strong id="days">000</strong><span>يوم</span></div><b class="time-colon">:</b><div class="time-unit"><strong id="hours">00</strong><span>ساعة</span></div><b class="time-colon">:</b><div class="time-unit"><strong id="minutes">00</strong><span>دقيقة</span></div><b class="time-colon">:</b><div class="time-unit"><strong id="seconds">00</strong><span>ثانية</span></div></div>
-<p class="countdown-date">8 فبراير 2027</p><p class="countdown-note" id="countdownNote">اللهم بلّغنا رمضان ونحن في أحسن حال</p></section>
-<div class="bottom-pattern" aria-hidden="true">✦　❈　✦　❈　✦</div>
-<button class="edit-toggle" id="editToggle" type="button" aria-expanded="false">✎ خصّص التهنئة</button>
-<section class="editor" id="editor" hidden><label>إلى من تهدي التهنئة؟<input id="toInput" maxlength="50" placeholder="مثلاً: أمي الغالية"></label><label>اسم المُرسل<input id="fromInput" maxlength="40" placeholder="اسمك"></label><label>رسالتك<textarea id="messageInput" rows="4" maxlength="300" placeholder="اكتب تهنئتك الخاصة"></textarea></label><div class="editor-actions"><button id="applyBtn" type="button">تحديث البطاقة</button><button id="shareBtn" class="secondary" type="button">نسخ رابط التهنئة</button></div><p class="hint" id="status" role="status" aria-live="polite"></p></section>
-<footer><a href="https://liltana.store/" target="_blank" rel="noopener"><span>صُنعت بكل حب بواسطة</span><b>ليلتنا</b><i>✦</i></a></footer></main>
-<script src="ramadan.js?v=2"></script></body></html>
+  <canvas id="starsCanvas" aria-hidden="true"></canvas>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="decorations" aria-hidden="true">
+    <div class="lantern lantern-right"><div class="lantern-cord"></div><div class="lantern-body"><div class="lantern-cap"></div><div class="lantern-glass"></div><div class="lantern-base"></div></div></div>
+    <div class="crescent-wrapper">
+      <svg class="crescent-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFF3B0" /><stop offset="50%" stop-color="#D4AF37" /><stop offset="100%" stop-color="#9A7B2C" /></linearGradient></defs>
+        <path d="M78 20C55 22 38 41 38 64C38 87 57 106 80 106C88 106 96 103 102 99C92 108 79 113 65 113C36 113 13 90 13 61C13 32 36 9 65 9C70 9 74 10 78 11C78 14 78 17 78 20Z" fill="url(#goldGrad)"/>
+        <polygon points="88,28 91,36 99,36 93,41 95,49 88,44 81,49 83,41 77,36 85,36" fill="url(#goldGrad)"/>
+      </svg>
+    </div>
+    <div class="lantern lantern-left"><div class="lantern-cord"></div><div class="lantern-body"><div class="lantern-cap"></div><div class="lantern-glass"></div><div class="lantern-base"></div></div></div>
+  </div>
+  <button id="audioToggle" class="audio-btn hidden" aria-label="تشغيل أو إيقاف الموسيقى" title="تشغيل/إيقاف الموسيقى"><span class="audio-icon" id="audioIcon">♪</span><span class="audio-text" id="audioText">إيقاف</span></button>
+  <audio id="bgMusic" preload="auto" loop><source src="assets/ramadan-music.mp3" type="audio/mpeg" /></audio>
+  <main class="container">
+    <section id="introScreen" class="intro-screen">
+      <div class="intro-card">
+        <p class="eyebrow">ليلتنا تُهديكم</p>
+        <h1 class="main-title">رمضان كريم</h1>
+        <p class="subtitle">تقبّل الله طاعاتكم، وأعاد الله عليكم هذا الشهر الفضيل بالخير واليُمن والبركات.</p>
+        <button id="openBtn" class="gold-btn">افتح التهنئة</button>
+      </div>
+    </section>
+    <section id="greetingSection" class="greeting-section hidden" aria-live="polite">
+      <div class="greeting-card"><div class="card-border-ornament">
+        <p class="brand-badge">تهنئة خاصة</p>
+        <h2 class="greeting-title">كل عام وأنتم بخير</h2>
+        <div class="recipient-line"><span>إلى: </span><strong id="displayRecipient">أحبائنا الأعزاء</strong></div>
+        <p id="displayMessage" class="greeting-message">بكل مشاعر الود والسرور، نبارك لكم حلول شهر رمضان المبارك، سائلين المولى أن يملأ قلوبكم طمأنينة، وبيوتكم نوراً وبركة، وأن يجعله شهر خيرٍ وعطاءٍ لكم ولمن تحبون.</p>
+        <div class="sender-line"><span>مع أطيب الأمنيات،</span><strong id="displaySender">عائلة ليلتنا</strong></div>
+        <div class="countdown-box">
+          <p class="countdown-label">الوقت المتبقي حتى 8 فبراير 2027</p>
+          <div class="countdown-grid">
+            <div class="time-unit"><span id="days">00</span><small>يوم</small></div>
+            <div class="time-unit"><span id="hours">00</span><small>ساعة</small></div>
+            <div class="time-unit"><span id="minutes">00</span><small>دقيقة</small></div>
+            <div class="time-unit"><span id="seconds">00</span><small>ثانية</small></div>
+          </div>
+        </div>
+        <div class="customize-toggle-wrap"><button id="toggleFormBtn" class="outline-btn">خصّص تهنئتك وأرسلها</button></div>
+        <form id="customForm" class="custom-form hidden">
+          <div class="form-group"><label for="inputRecipient">اسم المُهدى إليه</label><input type="text" id="inputRecipient" placeholder="مثال: أحمد، سارة، العائلة الكريمة..." maxlength="50" /></div>
+          <div class="form-group"><label for="inputSender">اسم المُرسل</label><input type="text" id="inputSender" placeholder="اكتب اسمك هنا..." maxlength="50" /></div>
+          <div class="form-group"><label for="inputMessage">رسالة خاصة (اختياري)</label><textarea id="inputMessage" rows="3" placeholder="اكتب كلماتك الدافئة..." maxlength="260"></textarea></div>
+          <div class="form-actions"><button type="submit" class="gold-btn small-btn">إنشاء ونسخ الرابط</button><button type="button" id="shareBtn" class="outline-btn small-btn">مشاركة</button></div>
+          <p id="copyFeedback" class="copy-feedback" role="status"></p>
+        </form>
+      </div></div>
+    </section>
+  </main>
+  <footer class="footer"><a href="https://liltana.store/" target="_blank" rel="noopener noreferrer">صُنعت بكل حب بواسطة ليلتنا</a></footer>
+  <script src="ramadan.js"></script>
+</body>
+</html>
