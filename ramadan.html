@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071c17">
+  <meta name="description" content="تهنئة رمضانية مميزة من ليلتنا. شارك أحبابك فرحة استقبال شهر رمضان المبارك.">
+  <title>رمضان كريم | ليلتنا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="ramadan.css">
+</head>
+<body>
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="shade" aria-hidden="true"></div>
+  <canvas id="dustCanvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <a class="brand" href="https://liltana.store/" aria-label="ليلتنا">
+      <span class="brand-mark">ل</span>
+      <span>ليلتنا</span>
+    </a>
+    <button class="audio-toggle" id="audioToggle" type="button" aria-label="تشغيل الموسيقى">
+      <span class="eq" id="eqBars"><i></i><i></i><i></i><i></i></span>
+      <span id="audioText">تشغيل</span>
+    </button>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro-screen" id="introScreen">
+      <div class="ornament ornament-top">✦　۞　✦</div>
+      <p class="eyebrow">أيام مباركة تقترب</p>
+      <div class="crescent" aria-hidden="true">☾</div>
+      <h1>رمضان <span>كريم</span></h1>
+      <p class="intro-copy">اقتربت نفحات الشهر الذي تنتظره القلوب<br>اللهم بلّغنا رمضان ونحن في أحسن حال</p>
+      <div class="gold-line"><span>✧</span></div>
+      <button class="primary-btn" id="openBtn" type="button">افتح تهنئتك <span>✦</span></button>
+      <p class="small-note">هدية محبة من ليلتنا</p>
+      <div class="ornament ornament-bottom">۞　✧　۞</div>
+    </section>
+
+    <section class="greeting-section hidden" id="greetingSection">
+      <div class="greeting-card">
+        <div class="card-frame">
+          <p class="card-kicker">بسم الله الرحمن الرحيم</p>
+          <div class="card-crescent">☾</div>
+          <p class="greeting-to">إلى <span id="displayRecipient">أحبابنا</span></p>
+          <h2>رمضان <span>كريم</span></h2>
+          <div class="gold-line"><span>✧</span></div>
+          <p class="main-message" id="displayMessage">أسأل الله أن يملأ أيامكم نوراً وقلوبكم طمأنينة، وأن يجعل هذا الشهر بداية لكل خير وفرح.</p>
+          <p class="blessing">وكل عام وأنتم بألف خير</p>
+          <p class="sender">بكل المحبة، <strong id="displaySender">أحبابكم</strong></p>
+          <div class="card-ornament">۞ ✦ ۞</div>
+        </div>
+      </div>
+
+      <section class="countdown-panel">
+        <p class="section-kicker">ننتظر نفحات الشهر الكريم</p>
+        <h3>الوقت المتبقي لشهر رمضان</h3>
+        <div class="countdown">
+          <div class="time-unit"><strong id="days">00</strong><span>يوم</span></div>
+          <b>:</b>
+          <div class="time-unit"><strong id="hours">00</strong><span>ساعة</span></div>
+          <b>:</b>
+          <div class="time-unit"><strong id="minutes">00</strong><span>دقيقة</span></div>
+          <b>:</b>
+          <div class="time-unit"><strong id="seconds">00</strong><span>ثانية</span></div>
+        </div>
+        <p class="date-note">موعد متوقع: 8 فبراير 2027</p>
+      </section>
+
+      <section class="dua-panel">
+        <div class="panel-icon">✧</div>
+        <p class="section-kicker">دعاء من القلب</p>
+        <p class="dua-text" id="duaText">اللهم بلّغنا رمضان لا فاقدين ولا مفقودين، وأعنّا فيه على الصيام والقيام.</p>
+        <button class="text-btn" id="nextDuaBtn" type="button">دعاء آخر <span>↻</span></button>
+      </section>
+
+      <section class="tasbeeh-panel">
+        <p class="section-kicker">اذكر الله واطمئن قلبك</p>
+        <p class="tasbeeh-phrase" id="tasbeehPhrase">سبحان الله</p>
+        <button class="tasbeeh-button" id="tasbeehBtn" type="button">0</button>
+        <p class="tasbeeh-hint">اضغط للتسبيح</p>
+        <button class="text-btn reset-btn" id="resetTasbeeh" type="button">إعادة العدّ</button>
+      </section>
+
+      <section class="custom-panel">
+        <button class="custom-toggle" id="toggleFormBtn" type="button">خصص تهنئتك وشاركها <span>＋</span></button>
+        <form class="custom-form hidden" id="customForm">
+          <label for="inputRecipient">اسم الشخص المرسل إليه</label>
+          <input id="inputRecipient" type="text" maxlength="60" placeholder="مثلاً: أحمد">
+          <label for="inputSender">اسم المرسل</label>
+          <input id="inputSender" type="text" maxlength="60" placeholder="مثلاً: عائلتك">
+          <label for="inputMessage">رسالة التهنئة</label>
+          <textarea id="inputMessage" rows="3" maxlength="300" placeholder="اكتب تهنئتك الخاصة..."></textarea>
+          <button class="primary-btn form-submit" type="submit">تحديث ونسخ الرابط</button>
+          <p class="feedback" id="copyFeedback" aria-live="polite"></p>
+          <button class="share-btn" id="shareBtn" type="button">مشاركة التهنئة ↗</button>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>صُنعت بكل حب</span>
+    <a href="https://liltana.store/">ليلتنا</a>
+    <span>✦</span>
+  </footer>
+
+  <audio id="bgMusic" preload="auto" playsinline></audio>
+  <script src="ramadan.js"></script>
+</body>
+</html>
