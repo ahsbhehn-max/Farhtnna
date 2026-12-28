@@ -49,14 +49,52 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.classList.remove("music-playing");
   });
 
+  // كتابة نصوص التهنئة حرفاً حرفاً بإيقاع هادئ ومتدرج
+  const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+  function getCharacters(text) {
+    if (typeof Intl !== "undefined" && Intl.Segmenter) {
+      return Array.from(new Intl.Segmenter("ar", { granularity: "grapheme" }).segment(text), part => part.segment);
+    }
+    return Array.from(text);
+  }
+  async function typeText(element, speed) {
+    const fullText = element.textContent;
+    const characters = getCharacters(fullText);
+    element.textContent = "";
+    element.classList.add("typing-cursor");
+    for (const character of characters) {
+      element.textContent += character;
+      await wait(speed);
+    }
+    element.classList.remove("typing-cursor");
+  }
+  async function playGreetingTyping() {
+    const badge = greetingSection.querySelector(".brand-badge");
+    const title = greetingSection.querySelector(".greeting-title");
+    const recipient = displayRecipient;
+    const message = displayMessage;
+    const sender = displaySender;
+    await wait(500);
+    await typeText(badge, 75);
+    await wait(280);
+    await typeText(title, 68);
+    await wait(300);
+    await typeText(recipient, 62);
+    await wait(320);
+    await typeText(message, 27);
+    await wait(350);
+    await typeText(sender, 62);
+  }
+
   let isPlaying = false;
   openBtn.addEventListener("click", () => {
     introScreen.classList.add("fade-out");
     setTimeout(() => {
       introScreen.classList.add("hidden");
       greetingSection.classList.remove("hidden");
-      greetingSection.classList.add("fade-in");
+      greetingSection.classList.add("fade-in", "typing-mode");
       audioToggle.classList.remove("hidden");
+      playGreetingTyping();
     }, 450);
     bgMusic.play().then(() => {
       isPlaying = true;
