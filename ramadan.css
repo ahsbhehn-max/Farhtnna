@@ -117,3 +117,93 @@ body {
   .container { padding-top: 105px; }
   .intro-card, .greeting-card { padding: 26px 16px; }
 }
+
+/* لمسات سينمائية هادئة متزامنة مع تشغيل الموسيقى */
+.intro-card {
+  animation: introArrive 2.8s cubic-bezier(.2,.75,.25,1) both;
+}
+.intro-card .eyebrow,
+.intro-card .main-title,
+.intro-card .subtitle,
+.intro-card #openBtn {
+  opacity: 0;
+  animation: elegantReveal 2.1s cubic-bezier(.2,.7,.2,1) forwards;
+}
+.intro-card .eyebrow { animation-delay: .35s; }
+.intro-card .main-title { animation-delay: .9s; }
+.intro-card .subtitle { animation-delay: 1.55s; }
+.intro-card #openBtn { animation-delay: 2.15s; }
+
+.greeting-section.fade-in .card-border-ornament > * {
+  opacity: 0;
+  animation: elegantReveal 2.25s cubic-bezier(.2,.7,.2,1) forwards;
+}
+.greeting-section.fade-in .brand-badge { animation-delay: .25s; }
+.greeting-section.fade-in .greeting-title { animation-delay: .85s; }
+.greeting-section.fade-in .recipient-line { animation-delay: 1.35s; }
+.greeting-section.fade-in .greeting-message { animation-delay: 1.9s; }
+.greeting-section.fade-in .sender-line { animation-delay: 2.65s; }
+.greeting-section.fade-in .countdown-box { animation-delay: 3.2s; }
+.greeting-section.fade-in .customize-toggle-wrap { animation-delay: 3.75s; }
+.greeting-section.fade-in .custom-form { animation-delay: 4.1s; }
+
+.music-playing .greeting-card {
+  animation: cardBreath 8s ease-in-out infinite;
+}
+.music-playing .greeting-title,
+.music-playing .main-title {
+  animation: goldShimmer 9s ease-in-out infinite;
+  background-size: 220% 100%;
+}
+.music-playing .crescent-wrapper {
+  animation-duration: 7s;
+  filter: drop-shadow(0 0 22px rgba(245, 215, 122, .72));
+}
+.music-playing .lantern {
+  animation-duration: 7s;
+}
+.music-playing .lantern-body {
+  animation: lanternGlow 6s ease-in-out infinite;
+}
+.audio-btn .audio-icon {
+  display: inline-block;
+  transform-origin: center;
+}
+.music-playing .audio-btn .audio-icon {
+  animation: musicNote 2.8s ease-in-out infinite;
+}
+
+@keyframes introArrive {
+  from { opacity: 0; transform: translateY(28px) scale(.975); filter: blur(7px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes elegantReveal {
+  0% { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+  65% { opacity: .82; filter: blur(1px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes cardBreath {
+  0%, 100% { box-shadow: 0 20px 50px rgba(0,0,0,.45), 0 0 0 rgba(212,175,55,0); }
+  50% { box-shadow: 0 24px 58px rgba(0,0,0,.42), 0 0 28px rgba(212,175,55,.12); }
+}
+@keyframes goldShimmer {
+  0%, 100% { background-position: 100% 50%; filter: drop-shadow(0 0 2px rgba(245,215,122,.12)); }
+  50% { background-position: 0% 50%; filter: drop-shadow(0 0 13px rgba(245,215,122,.38)); }
+}
+@keyframes lanternGlow {
+  0%, 100% { filter: drop-shadow(0 0 11px rgba(245,215,122,.34)); }
+  50% { filter: drop-shadow(0 0 22px rgba(245,215,122,.72)); }
+}
+@keyframes musicNote {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-3px) rotate(9deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
