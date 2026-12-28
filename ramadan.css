@@ -207,3 +207,23 @@ body {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* الصفحة الثانية: كتابة تدريجية للنصوص مع الحفاظ على شكل الصفحة الأولى */
+.greeting-section.typing-mode .brand-badge,
+.greeting-section.typing-mode .greeting-title,
+.greeting-section.typing-mode .recipient-line,
+.greeting-section.typing-mode .greeting-message,
+.greeting-section.typing-mode .sender-line {
+  opacity: 1;
+  animation: none;
+}
+.typing-cursor {
+  border-left: 2px solid var(--gold-bright);
+  padding-left: 2px;
+  animation: typingCaret 850ms steps(1, end) infinite;
+}
+@keyframes typingCaret {
+  0%, 48% { border-color: var(--gold-bright); }
+  49%, 100% { border-color: transparent; }
+}
