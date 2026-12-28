@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#082c25">
+  <meta name="description" content="بطاقة تهنئة رمضانية أنيقة من ليلتنا. شاركوا أحبّتكم أجواء الشهر المبارك.">
+  <meta property="og:title" content="رمضان كريم | ليلتنا">
+  <meta property="og:description" content="تهنئة رمضانية دافئة، تُهدى لمن تحب.">
+  <meta property="og:image" content="https://liltana.store/thumb-ramadan.svg">
+  <title>رمضان كريم | ليلتنا</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="ramadan.css?v=1">
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <main class="card">
+    <div class="top-ornament" aria-hidden="true"><span>✦</span><i></i><span>☾</span><i></i><span>✦</span></div>
+    <div class="lantern lantern--left" aria-hidden="true">✧</div>
+    <div class="lantern lantern--right" aria-hidden="true">✧</div>
+    <p class="brand">لَيْلَتُنَا <span>✦</span></p>
+    <div class="crescent" aria-hidden="true"><span></span></div>
+    <p class="eyebrow">أهلاً بشهر الخير والبركة</p>
+    <h1>رمضان <em>كريم</em></h1>
+    <div class="divider"><span>❈</span></div>
+    <p class="greeting">إلى <strong id="toName">أحبّتنا</strong></p>
+    <p class="message" id="messageText">بمناسبة حلول شهر رمضان المبارك، نسأل الله أن يملأ أيامكم نوراً، وقلوبكم طمأنينة، وبيوتكم بركة، وأن يتقبّل منكم الصيام والقيام وصالح الأعمال.</p>
+    <p class="wish">كل عام وأنتم إلى الله أقرب، وبالخير أسعد 🌙</p>
+    <div class="signature"><span>بكل المحبة،</span><strong id="fromName">أحمد</strong></div>
+    <div class="bottom-pattern" aria-hidden="true">✦　❈　✦　❈　✦</div>
+    <button class="edit-toggle" id="editToggle" type="button" aria-expanded="false">✎ خصّص التهنئة</button>
+    <section class="editor" id="editor" hidden>
+      <label>إلى من تهدي التهنئة؟<input id="toInput" maxlength="50" placeholder="مثلاً: أمي الغالية"></label>
+      <label>اسم المُرسل<input id="fromInput" maxlength="40" placeholder="اسمك"></label>
+      <label>رسالتك<textarea id="messageInput" rows="4" maxlength="300" placeholder="اكتب تهنئتك الخاصة"></textarea></label>
+      <div class="editor-actions"><button id="applyBtn" type="button">تحديث البطاقة</button><button id="shareBtn" class="secondary" type="button">نسخ رابط التهنئة</button></div>
+      <p class="hint" id="status" role="status" aria-live="polite"></p>
+    </section>
+    <footer>صُنعت بكل حب بواسطة <b>ليلتنا</b></footer>
+  </main>
+  <script src="ramadan.js?v=1"></script>
+</body>
+</html>
