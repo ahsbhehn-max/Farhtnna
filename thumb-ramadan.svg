@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900">
-<defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="#174b3b"/><stop offset="1" stop-color="#061e1a"/></linearGradient><linearGradient id="g"><stop stop-color="#f2d99b"/><stop offset="1" stop-color="#c89b4e"/></linearGradient></defs>
-<rect width="600" height="900" fill="url(#b)"/><rect x="28" y="28" width="544" height="844" fill="none" stroke="#d8b66b" stroke-opacity=".65" stroke-width="2"/><rect x="42" y="42" width="516" height="816" fill="none" stroke="#d8b66b" stroke-opacity=".2"/>
-<circle cx="300" cy="260" r="100" fill="url(#g)"/><circle cx="340" cy="230" r="90" fill="#104334"/>
-<g fill="#e9cb80"><circle cx="130" cy="150" r="4"/><circle cx="465" cy="155" r="4"/><circle cx="440" cy="350" r="3"/><circle cx="160" cy="370" r="3"/></g>
-<g fill="#d8b66b" font-family="serif" text-anchor="middle"><text x="300" y="445" font-size="34">أهلاً بشهر الخير</text><text x="300" y="550" font-size="92" font-weight="bold">رمضان</text><text x="300" y="640" font-size="78">كريم</text><text x="300" y="730" font-size="27">كل عام وأنتم بخير</text></g>
-<g stroke="#d8b66b" fill="none" opacity=".8"><path d="M120 70v120m-18-90h36m-18 0l-12 24h24zM480 70v120m-18-90h36m-18 0l-12 24h24z"/></g>
-</svg>
