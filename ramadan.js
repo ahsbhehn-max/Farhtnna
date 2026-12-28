@@ -24,6 +24,23 @@ document.addEventListener("DOMContentLoaded", () => {
   if (urlFrom) { displaySender.textContent = urlFrom; inputSender.value = urlFrom; }
   if (urlMsg) { displayMessage.textContent = urlMsg; inputMessage.value = urlMsg; }
 
+  // قائمة الأغاني: الانتقال تلقائياً بين المقطعين
+  const playlist = ["marhabhelea.mp3", "marhabhelea1.mp3"];
+  let currentTrack = 0;
+  bgMusic.src = playlist[currentTrack];
+
+  bgMusic.addEventListener("ended", () => {
+    currentTrack = (currentTrack + 1) % playlist.length;
+    bgMusic.src = playlist[currentTrack];
+    bgMusic.play().then(() => {
+      isPlaying = true;
+      audioText.textContent = "إيقاف";
+    }).catch(() => {
+      isPlaying = false;
+      audioText.textContent = "تشغيل";
+    });
+  });
+
   let isPlaying = false;
   openBtn.addEventListener("click", () => {
     introScreen.classList.add("fade-out");
