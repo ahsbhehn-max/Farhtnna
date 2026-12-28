@@ -41,6 +41,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // تشغيل وإيقاف اللمسات البصرية مع الموسيقى، بما فيها الانتقال بين الأغنيتين
+  bgMusic.addEventListener("play", () => {
+    document.body.classList.add("music-playing");
+  });
+  bgMusic.addEventListener("pause", () => {
+    document.body.classList.remove("music-playing");
+  });
+
   let isPlaying = false;
   openBtn.addEventListener("click", () => {
     introScreen.classList.add("fade-out");
