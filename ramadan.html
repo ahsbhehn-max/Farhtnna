@@ -11,69 +11,113 @@
   <link rel="stylesheet" href="ramadan.css" />
 </head>
 <body>
+  <!-- الخلفية الواقعية مع حركة كاميرا سينمائية -->
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="bg-overlay" aria-hidden="true"></div>
   <canvas id="dustCanvas" aria-hidden="true"></canvas>
+
+  <!-- زر التحكم بالموسيقى -->
   <button id="audioToggle" class="audio-btn" aria-label="تشغيل أو إيقاف الموسيقى">
-    <span class="eq-bars" id="eqBars"><i></i><i></i><i></i></span>
+    <span class="eq-bars" id="eqBars">
+      <i></i><i></i><i></i>
+    </span>
     <span id="audioText">جاري التجهيز...</span>
   </button>
+
+  <!-- عنصر الصوت المباشر: يبدأ بأغنية marhabhelea1.mp3 -->
   <audio id="bgMusic" preload="auto" autoplay playsinline>
     <source src="marhabhelea1.mp3" type="audio/mpeg" />
   </audio>
+
   <main class="container">
+    <!-- شاشة البداية الفخمة -->
     <section id="introScreen" class="intro-screen">
       <div class="intro-content">
         <span class="ornament-line"></span>
         <p class="eyebrow">ليلتنا تُهديكم</p>
         <h1 class="main-title shimmer-text">رمضان كريم</h1>
-        <p class="subtitle">أقبلَ شهرُ النورِ والرحمات، حاملاً معه السكينة للقلوب والبركة للديار.</p>
-        <button id="openBtn" class="gold-btn pulse-glow"><span>افتح التهنئة</span></button>
+        <p class="subtitle">
+          أقبلَ شهرُ النورِ والرحمات، حاملاً معه السكينة للقلوب والبركة للديار.
+        </p>
+        <button id="openBtn" class="gold-btn pulse-glow">
+          <span>افتح التهنئة</span>
+        </button>
         <p class="audio-hint">الموسيقى تعمل تلقائياً • اضغط للدخول</p>
       </div>
     </section>
+
+    <!-- بطاقة التهنئة الفاخرة -->
     <section id="greetingSection" class="greeting-section hidden" aria-live="polite">
       <div class="greeting-card card-float">
         <div class="card-shine" aria-hidden="true"></div>
         <div class="card-inner">
           <p class="brand-badge">✦ تهنئة رمضانية خاصة ✦</p>
           <h2 class="greeting-title shimmer-text">كل عام وأنتم بخير</h2>
+
           <div class="recipient-line">
-            <span id="recipientPrefix">إلى الغالي/ة:</span>
+            <span id="recipientPrefix" class="recipient-prefix">إلى الغالي/ة</span>
             <strong id="displayRecipient">أحبائنا الأعزاء</strong>
           </div>
+
+          <!-- نص التهنئة مع تأثير الكتابة التدريجية -->
           <p id="displayMessage" class="greeting-message typing-cursor"></p>
-          <div class="sender-line"><span>مع خالص الود،</span><strong id="displaySender">عائلة ليلتنا</strong></div>
+
+          <div class="sender-line">
+            <span>مع خالص الود،</span>
+            <strong id="displaySender">عائلة ليلتنا</strong>
+          </div>
+
+          <!-- العداد التنازلي فوق دعاء اليوم (يُستبدل بكلام استقبال رمضان عند الانتهاء) -->
+          <div class="countdown-box">
+            <div id="countdownActive">
+              <p class="countdown-label">الوقت المتبقي لشهر رمضان المبارك</p>
+              <div class="countdown-grid">
+                <div class="time-unit"><span id="days">00</span><small>يوم</small></div>
+                <div class="time-unit"><span id="hours">00</span><small>ساعة</small></div>
+                <div class="time-unit"><span id="minutes">00</span><small>دقيقة</small></div>
+                <div class="time-unit"><span id="seconds">00</span><small>ثانية</small></div>
+              </div>
+            </div>
+            <div id="ramadanWelcome" class="ramadan-welcome hidden">
+              <p class="welcome-title shimmer-text">✦ أهلاً رمضان ✦</p>
+              <p class="welcome-text">
+                ها قد هلَّ هلالُ الخير والبركة، وأضاءت ليالي الرحمة والمغفرة. أهلاً بشهرٍ تصفو فيه القلوب، وتطمئن فيه الأرواح، وتُفتح فيه أبواب السماء للدعاء. رمضان مبارك عليكم وعلى أحبتكم، وتقبّل الله طاعاتكم.
+              </p>
+            </div>
+          </div>
+
+          <!-- إضافات رمضانية مميزة: دعاء متجدد + استغفار سريع -->
           <div class="extras-grid">
             <div class="extra-box dua-box">
               <p class="extra-title">دعاء اليوم</p>
-              <p id="duaText" class="dua-text">اللهم بلّغنا رمضان لا فاقدين ولا مفقودين، وأعنّا فيه على الصيام والقيام.</p>
+              <p id="duaText" class="dua-text">
+                اللهم بلّغنا رمضان لا فاقدين ولا مفقودين، وأعنّا فيه على الصيام والقيام.
+              </p>
               <button id="nextDuaBtn" class="mini-gold-btn">دعاء آخر</button>
             </div>
+
             <div class="extra-box tasbeeh-box">
-              <p class="extra-title">مسبحة سريعة</p>
-              <div id="tasbeehPhrase" class="tasbeeh-phrase">سبحان الله</div>
+              <p class="extra-title">استغفار سريع</p>
+              <div id="tasbeehPhrase" class="tasbeeh-phrase">أستغفر الله</div>
               <button id="tasbeehBtn" class="tasbeeh-counter">0</button>
               <button id="resetTasbeeh" class="reset-link">تصفير</button>
             </div>
           </div>
-          <div class="countdown-box">
-            <p class="countdown-label">الوقت المتبقي لشهر رمضان</p>
-            <div class="countdown-grid">
-              <div class="time-unit"><span id="days">00</span><small>يوم</small></div>
-              <div class="time-unit"><span id="hours">00</span><small>ساعة</small></div>
-              <div class="time-unit"><span id="minutes">00</span><small>دقيقة</small></div>
-              <div class="time-unit"><span id="seconds">00</span><small>ثانية</small></div>
-            </div>
+
+          <!-- تخصيص ومشاركة الرابط -->
+          <div class="actions-bar">
+            <button id="toggleFormBtn" class="outline-btn">خصّص بطاقتك وأرسلها</button>
           </div>
-          <div class="actions-bar"><button id="toggleFormBtn" class="outline-btn">خصّص بطاقتك وأرسلها</button></div>
+
           <form id="customForm" class="custom-form hidden">
+            <!-- خيار لشخص واحد أو للجميع -->
             <div class="mode-switch">
               <button type="button" id="modeSingle" class="mode-btn active">لشخص واحد</button>
               <button type="button" id="modeAll" class="mode-btn">تهنئة للجميع</button>
             </div>
+
             <div class="form-group" id="recipientGroup">
-              <label for="inputRecipient">اسم المُهدى إليه</label>
+              <label for="inputRecipient" id="recipientLabel">اسم المُهدى إليه</label>
               <input type="text" id="inputRecipient" placeholder="مثال: أحمد، العائلة الكريمة..." maxlength="50" />
             </div>
             <div class="form-group">
@@ -94,7 +138,13 @@
       </div>
     </section>
   </main>
-  <footer class="footer"><a href="https://liltana.store/" target="_blank" rel="noopener noreferrer">صُنعت بكل حب بواسطة ليلتنا</a></footer>
+
+  <footer class="footer">
+    <a href="https://liltana.store/" target="_blank" rel="noopener noreferrer">
+      صُنعت بكل حب بواسطة ليلتنا
+    </a>
+  </footer>
+
   <script src="ramadan.js"></script>
 </body>
 </html>
