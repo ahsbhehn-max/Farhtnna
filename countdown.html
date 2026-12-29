@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كم باقي على رمضان؟ | ليلتنا</title>
+  <meta name="description" content="العد التنازلي لشهر رمضان المبارك مع تسابيح وأدعية وبطاقات تهنئة فاخرة من ليلتنا" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="countdown.css?v=20261229-fix3" />
+</head>
+<body>
+  <!-- عنصر الصوت في أعلى الصفحة ليبدأ المتصفح تحميله فوراً -->
+  <audio id="bgMusic" src="marhabhelea1.mp3" preload="auto" autoplay loop playsinline></audio>
+
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="bg-overlay" aria-hidden="true"></div>
+  <canvas id="dustCanvas" aria-hidden="true"></canvas>
+
+  <header class="top-bar">
+    <a href="https://liltana.store/" target="_blank" rel="noopener noreferrer" class="brand-link" aria-label="موقع ليلتنا">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>ليلتنا</span>
+    </a>
+    <button id="audioToggle" class="audio-btn" type="button" aria-label="تشغيل أو إيقاف الموسيقى">
+      <span class="eq-bars" id="eqBars" aria-hidden="true">
+        <i></i><i></i><i></i>
+      </span>
+      <span id="audioText">تشغيل</span>
+    </button>
+  </header>
+
+  <main class="container">
+    <section class="hero-section">
+      <div class="section-badge reveal-item">✦ ليلتنا • العد التنازلي المبارك ✦</div>
+      <h1 class="hero-title shimmer-text reveal-item">كم باقي على رمضان؟</h1>
+      <p class="hero-subtitle reveal-item">اللهم بلّغنا شهر الرحمة والمغفرة لا فاقدين ولا مفقودين</p>
+
+      <div class="countdown-stage reveal-item">
+        <div class="stage-glow" aria-hidden="true"></div>
+        <div id="countdownActive" class="countdown-active">
+          <div class="countdown-grid" role="timer" aria-live="off">
+            <article class="time-card time-card-days">
+              <div class="time-shine" aria-hidden="true"></div>
+              <span class="time-num-wrap"><span id="days" class="time-value shimmer-num">00</span></span>
+              <span class="time-label">يوم</span>
+              <div class="time-track"><div id="daysBar" class="time-fill"></div></div>
+            </article>
+            <article class="time-card">
+              <div class="time-shine" aria-hidden="true"></div>
+              <span class="time-num-wrap"><span id="hours" class="time-value">00</span></span>
+              <span class="time-label">ساعة</span>
+              <div class="time-track"><div id="hoursBar" class="time-fill"></div></div>
+            </article>
+            <article class="time-card">
+              <div class="time-shine" aria-hidden="true"></div>
+              <span class="time-num-wrap"><span id="minutes" class="time-value">00</span></span>
+              <span class="time-label">دقيقة</span>
+              <div class="time-track"><div id="minutesBar" class="time-fill"></div></div>
+            </article>
+            <article class="time-card time-card-seconds">
+              <div class="time-shine" aria-hidden="true"></div>
+              <span class="time-num-wrap"><span id="seconds" class="time-value">00</span></span>
+              <span class="time-label">ثانية</span>
+              <div class="time-track"><div id="secondsBar" class="time-fill"></div></div>
+            </article>
+          </div>
+          <p class="target-note">العد التنازلي لشهر رمضان المبارك</p>
+        </div>
+
+        <div id="ramadanWelcome" class="ramadan-welcome hidden" aria-live="polite">
+          <p class="welcome-title shimmer-text">✦ أهلاً رمضان ✦</p>
+          <p class="welcome-text">
+            ها قد هلَّ هلالُ الخير والبركة، وأضاءت ليالي الرحمة والمغفرة. أهلاً بشهرٍ تصفو فيه القلوب، وتطمئن فيه الأرواح، وتُفتح فيه أبواب السماء للدعاء. رمضان مبارك عليكم وعلى أحبتكم، وتقبّل الله طاعاتكم.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass-card greeting-cta-card reveal-item">
+      <div class="card-sweep" aria-hidden="true"></div>
+      <div class="card-inner">
+        <p class="card-eyebrow">✦ إهداء ليلتنا ✦</p>
+        <h2 class="section-title shimmer-text">أرسل تهنئة رمضانية فاخرة</h2>
+        <p class="card-desc">
+          اصنع بطاقة تهنئة مخصّصة باسم من تحب أو تهنئة عامة للجميع مع رسالة خاصة وموسيقى رمضانية وأدعية، وشاركها عبر رابط مختصر بلمسة واحدة.
+        </p>
+        <a href="ramadan.html" class="gold-btn pulse-glow cta-link">
+          <span>افتح صفحة إرسال التهنئة</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <section class="glass-card tasbeeh-section reveal-item" id="tasbeehSection">
+      <div class="card-inner">
+        <p class="card-eyebrow">✦ رِياض الذكر ✦</p>
+        <h2 class="section-title shimmer-text">التسابيح والأذكار</h2>
+        <div id="dhikrChips" class="dhikr-chips" role="tablist" aria-label="اختر الذكر"></div>
+        <div class="tasbeeh-stage">
+          <p id="activeDhikrText" class="active-dhikr">سبحان الله</p>
+          <button id="tasbeehBtn" class="tasbeeh-ring-btn" type="button" aria-label="اضغط للتسبيح">
+            <svg class="progress-ring" viewBox="0 0 140 140" aria-hidden="true">
+              <defs>
+                <linearGradient id="ringGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fff3c4" />
+                  <stop offset="50%" stop-color="#d4af37" />
+                  <stop offset="100%" stop-color="#a8801e" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="70" cy="70" r="58" />
+              <circle id="ringProgress" class="ring-progress" cx="70" cy="70" r="58" />
+            </svg>
+            <span class="tasbeeh-btn-inner">
+              <span id="tasbeehCount" class="tasbeeh-num">0</span>
+              <span class="tasbeeh-sub">من 33</span>
+            </span>
+          </button>
+          <p id="tasbeehFeedback" class="tasbeeh-feedback" role="status"></p>
+          <div class="tasbeeh-stats">
+            <div class="stat-pill"><span>عداد الذكر</span><strong id="dhikrCurrentTotal">0</strong></div>
+            <div class="stat-pill"><span>إجمالي التسبيحات</span><strong id="grandTotal">0</strong></div>
+          </div>
+          <div class="tasbeeh-actions">
+            <button id="resetCurrentBtn" type="button" class="outline-btn mini-btn">تصفير الذكر الحالي</button>
+            <button id="resetAllBtn" type="button" class="ghost-btn mini-btn">تصفير الكل</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass-card dua-card reveal-item">
+      <div class="card-inner">
+        <p class="card-eyebrow">✦ دعاء رمضاني ✦</p>
+        <p id="duaText" class="dua-text">اللهم بلّغنا رمضان لا فاقدين ولا مفقودين، وأعنّا فيه على الصيام والقيام.</p>
+        <div class="dua-actions">
+          <button id="nextDuaBtn" type="button" class="gold-btn mini-gold-btn">دعاء آخر</button>
+          <button id="copyDuaBtn" type="button" class="outline-btn mini-btn">نسخ الدعاء</button>
+        </div>
+        <p id="duaFeedback" class="copy-feedback" role="status"></p>
+      </div>
+    </section>
+
+    <section class="glass-card liltana-card reveal-item">
+      <div class="card-inner">
+        <span class="ornament-line"></span>
+        <h2 class="liltana-logo shimmer-text">ليلتنا</h2>
+        <p class="card-desc">
+          في «ليلتنا»، نصمم صفحات وبطاقات إلكترونية فاخرة تخلّد لحظاتكم ومناسباتكم السعيدة وتصل إلى قلوب أحبتكم بلمسة أنيقة وسريعة على كل الأجهزة.
+        </p>
+        <div class="liltana-links">
+          <a href="https://liltana.store/" target="_blank" rel="noopener noreferrer" class="outline-btn link-btn">زيارة موقع ليلتنا</a>
+          <a href="ramadan.html" class="gold-btn mini-gold-btn link-btn">إرسال تهنئة</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a href="https://liltana.store/" target="_blank" rel="noopener noreferrer" class="footer-brand">صُنع بحب من ليلتنا</a>
+  </footer>
+
+  <script src="countdown.js?v=20261229-fix3"></script>
+</body>
+</html>
