@@ -7,12 +7,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const audioText = document.getElementById("audioText");
   const eqBars = document.getElementById("eqBars");
 
-  // تأكد من تطابق حالة الأحرف مع اسم الملف المرفوع على الاستضافة (m صغيرة أو M كبيرة)
+  // تأكد من تطابق حالة الأحرف مع اسم الملف المرفوع على الاستضافة
   const TRACK_SRC = "marhabhelea1.mp3";
   let userPaused = false;
-  let wantPlay = true;
+  let wantPlay = false;
 
-  // لا نغيّر src ولا نستدعي load() إذا كان محمّلاً من HTML حتى لا ينقطع التحميل
   if (!bgMusic.getAttribute("src")) {
     bgMusic.src = TRACK_SRC;
   }
@@ -23,37 +22,75 @@ document.addEventListener("DOMContentLoaded", () => {
     eqBars.classList.toggle("playing", playing);
   }
 
-  function tryPlayMusic() {
+  function removeUnlockListeners() {
+    window.removeEventListener("click", unlockOnFirstTap);
+    window.removeEventListener("touchend", unlockOnFirstTap);
+  }
+
+  function tryPlayMusic(fromUserGesture = false) {
     if (userPaused) return;
     wantPlay = true;
+
+    if (bgMusic.error) {
+      bgMusic.load();
+    }
+
     if (!bgMusic.paused) {
       updateAudioUI(true);
+      removeUnlockListeners();
       return;
+    }
+
+    if (fromUserGesture && bgMusic.readyState < 3) {
+      audioText.textContent = "جاري التحميل...";
     }
 
     const attempt = bgMusic.play();
     if (attempt && typeof attempt.then === "function") {
       attempt
         .then(() => {
+          wantPlay = true;
           updateAudioUI(true);
+          removeUnlockListeners();
         })
         .catch((err) => {
-          // إذا منع المتصفح التشغيل التلقائي ننتظر أول لمسة دون إظهار خطأ
           if (err && err.name === "NotAllowedError") {
+            wantPlay = false;
             updateAudioUI(false, "تشغيل");
           } else if (err && err.name === "AbortError") {
             return;
-          } else {
+          } else if (fromUserGesture) {
+            wantPlay = false;
             updateAudioUI(false, "إعادة المحاولة");
+          } else {
+            wantPlay = false;
+            updateAudioUI(false, "تشغيل");
           }
         });
     }
   }
 
-  bgMusic.addEventListener("playing", () => updateAudioUI(true));
+  function unlockOnFirstTap(e) {
+    if (e.target.closest("#audioToggle") || e.target.closest("#openBtn")) return;
+    if (userPaused) {
+      removeUnlockListeners();
+      return;
+    }
+    if (bgMusic.paused) {
+      tryPlayMusic(true);
+    } else {
+      removeUnlockListeners();
+    }
+  }
+
+  bgMusic.addEventListener("playing", () => {
+    wantPlay = true;
+    updateAudioUI(true);
+    removeUnlockListeners();
+  });
   bgMusic.addEventListener("pause", () => updateAudioUI(false));
   bgMusic.addEventListener("waiting", () => {
-    if (wantPlay && !userPaused) {
+    if (wantPlay && !userPaused && !bgMusic.paused) {
       audioText.textContent = "جاري التحميل...";
     }
   });
@@ -65,29 +102,26 @@ document.addEventListener("DOMContentLoaded", () => {
     updateAudioUI(false, "الصوت غير متاح");
   });
 
-  // محاولة تشغيل تلقائي فورية عند فتح الصفحة
-  tryPlayMusic();
-
-  // تشغيل فوري عند أول لمسة في أي مكان (ما عدا زري الصوت والفتح)
-  const unlockOnFirstTap = (e) => {
-    if (e.target.closest("#audioToggle") || e.target.closest("#openBtn")) return;
-    if (bgMusic.paused && !userPaused) {
-      tryPlayMusic();
-    }
-    window.removeEventListener("pointerdown", unlockOnFirstTap);
-  };
-  window.addEventListener("pointerdown", unlockOnFirstTap);
+  if (!bgMusic.paused) {
+    wantPlay = true;
+    updateAudioUI(true);
+  } else {
+    tryPlayMusic(false);
+    window.addEventListener("click", unlockOnFirstTap, { passive: true });
+    window.addEventListener("touchend", unlockOnFirstTap, { passive: true });
+  }
 
   audioToggle.addEventListener("click", (e) => {
     e.stopPropagation();
     if (!bgMusic.paused) {
       userPaused = true;
       wantPlay = false;
+      removeUnlockListeners();
       bgMusic.pause();
       updateAudioUI(false);
     } else {
       userPaused = false;
-      tryPlayMusic();
+      tryPlayMusic(true);
     }
   });
 
@@ -101,6 +135,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const inputSender = document.getElementById("inputSender");
   const inputMessage = document.getElementById("inputMessage");
 
+  // عناصر شريط المشاركة للمُنشئ (يظهر عند ?created=1)
+  const creatorShareBar = document.getElementById("creatorShareBar");
+  const creatorCopyBtn = document.getElementById("creatorCopyBtn");
+  const creatorShareBtn = document.getElementById("creatorShareBtn");
+  const creatorEditLink = document.getElementById("creatorEditLink");
+  const creatorFeedback = document.getElementById("creatorFeedback");
+
   const defaultMessage =
     "بكل مشاعر الود والمحبة، نبارك لكم حلول شهر رمضان المبارك، سائلين الله أن يملأ قلوبكم طمأنينة، وبيوتكم نوراً وبركة، وأن يتقبّل منا ومنكم صالح الأعمال.";
   const defaultAllRecipient = "إلى الجميع";
@@ -109,7 +150,6 @@ document.addEventListener("DOMContentLoaded", () => {
   let activeMessage = defaultMessage;
   let typingTimer = null;
 
-  // أنيميشن الكتابة التدريجية لنص التهنئة (آمن مع الإيموجي والأسطر الجديدة)
   function typeMessage(text) {
     clearInterval(typingTimer);
     displayMessage.textContent = "";
@@ -130,7 +170,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 34);
   }
 
-  // خيار التخصيص: لشخص واحد أو للجميع (مع إبقاء الحقل قابلاً للتعديل في الحالتين)
   const modeSingle = document.getElementById("modeSingle");
   const modeAll = document.getElementById("modeAll");
   let isForAll = false;
@@ -163,7 +202,6 @@ document.addEventListener("DOMContentLoaded", () => {
   modeSingle.addEventListener("click", () => setMode(false));
   modeAll.addEventListener("click", () => setMode(true));
 
-  // ضغط وفك ضغط الرابط المختصر
   const textEncoder = new TextEncoder();
   const textDecoder = new TextDecoder();
 
@@ -234,9 +272,32 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // قراءة التخصيص من الرابط (يدعم الرابط المختصر ?d=... والروابط القديمة)
+  async function copyTextSafe(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {}
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
   const params = new URLSearchParams(window.location.search);
   const compactToken = params.get("d");
+  const isCreatedView = params.get("created") === "1";
 
   if (compactToken) {
     const decoded = decodeShareData(compactToken);
@@ -274,9 +335,38 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // فتح بطاقة التهنئة مع تشغيل الصوت فوراً داخل النقرة (قبل setTimeout)
+  function getShareToken() {
+    const toVal = inputRecipient.value.trim();
+    const fromVal = inputSender.value.trim();
+    const msgVal = inputMessage.value.trim();
+    if (!isForAll && !toVal && !fromVal && (!msgVal || msgVal === defaultMessage)) {
+      return "";
+    }
+    return encodeShareData(isForAll, toVal, fromVal, msgVal);
+  }
+
+  function buildShareUrl() {
+    const baseUrl = window.location.href.split(/[?#]/)[0];
+    const token = getShareToken();
+    return token ? `${baseUrl}?d=${token}` : baseUrl;
+  }
+
+  function updateCreatorEditLink() {
+    const token = getShareToken();
+    creatorEditLink.href = token ? `create-ramadan.html?d=${token}` : "create-ramadan.html";
+  }
+
+  // إذا جاء المستخدم من صفحة الإنشاء، ندخله مباشرة على البطاقة مع أزرار النسخ والمشاركة
+  if (isCreatedView) {
+    introScreen.classList.add("hidden");
+    greetingSection.classList.remove("hidden");
+    creatorShareBar.classList.remove("hidden");
+    updateCreatorEditLink();
+    typeMessage(activeMessage);
+  }
+
   openBtn.addEventListener("click", () => {
-    tryPlayMusic();
+    tryPlayMusic(true);
     introScreen.style.transition = "opacity 0.5s ease, transform 0.5s ease";
     introScreen.style.opacity = "0";
     introScreen.style.transform = "translateY(-18px) scale(0.97)";
@@ -288,7 +378,34 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 450);
   });
 
-  // العداد التنازلي حتى 8 فبراير 2027 (عند الانتهاء يختفي ويظهر كلام استقبال رمضان)
+  // أزرار شريط المشاركة للمُنشئ
+  creatorCopyBtn.addEventListener("click", async () => {
+    const shareUrl = buildShareUrl();
+    const copied = await copyTextSafe(shareUrl);
+    creatorFeedback.textContent = copied
+      ? "تم نسخ رابط التهنئة المختصر ✨"
+      : shareUrl;
+  });
+
+  creatorShareBtn.addEventListener("click", async () => {
+    const shareUrl = buildShareUrl();
+    const targetLabel = inputRecipient.value.trim() || (isForAll ? defaultAllRecipient : "أحبائنا");
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "رمضان كريم | ليلتنا",
+          text: "تهنئة رمضانية خاصة (" + targetLabel + ")",
+          url: shareUrl
+        });
+      } catch {}
+    } else {
+      const copied = await copyTextSafe(shareUrl);
+      creatorFeedback.textContent = copied
+        ? "تم نسخ الرابط للمشاركة ✨"
+        : shareUrl;
+    }
+  });
+
   const targetDate = new Date("2027-02-08T00:00:00").getTime();
   const countdownActive = document.getElementById("countdownActive");
   const ramadanWelcome = document.getElementById("ramadanWelcome");
@@ -313,7 +430,6 @@ document.addEventListener("DOMContentLoaded", () => {
     countdownTimer = setInterval(updateCountdown, 1000);
   }
 
-  // الأدعية المتجددة
   const duas = [
     "اللهم بلّغنا رمضان لا فاقدين ولا مفقودين، وأعنّا فيه على الصيام والقيام.",
     "اللهم اجعلنا من عتقائك من النار، واكتب لنا فيه الرحمة والمغفرة والرضوان.",
@@ -332,7 +448,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 220);
   });
 
-  // استغفار سريع
+  // عداد الاستغفار بنفس حلقة وأنيميشن ضغطة العداد
   const phrases = [
     "أستغفر الله",
     "أستغفر الله العظيم",
@@ -340,28 +456,56 @@ document.addEventListener("DOMContentLoaded", () => {
     "اللهم اغفر لي",
     "ربّ اغفر لي وتب عليّ"
   ];
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 42;
   let count = 0;
   let phraseIdx = 0;
   const tasbeehBtn = document.getElementById("tasbeehBtn");
+  const tasbeehCountEl = document.getElementById("tasbeehCount");
+  const tasbeehTotalEl = document.getElementById("tasbeehTotal");
   const tasbeehPhrase = document.getElementById("tasbeehPhrase");
+  const ringProgress = document.getElementById("ringProgress");
+
+  ringProgress.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+
+  function renderIstighfar() {
+    const cycleCount = count === 0 ? 0 : (count % 33 === 0 ? 33 : count % 33);
+    const offset = RING_CIRCUMFERENCE * (1 - cycleCount / 33);
+    tasbeehCountEl.textContent = String(cycleCount);
+    tasbeehTotalEl.textContent = String(count);
+    ringProgress.style.strokeDashoffset = String(offset);
+  }
+
+  renderIstighfar();
 
   tasbeehBtn.addEventListener("click", () => {
     count++;
-    tasbeehBtn.textContent = count;
+    renderIstighfar();
+    if (navigator.vibrate) {
+      try { navigator.vibrate(15); } catch {}
+    }
+    tasbeehBtn.classList.remove("tap-ripple");
+    void tasbeehBtn.offsetWidth;
+    tasbeehBtn.classList.add("tap-ripple");
+
     if (count % 33 === 0) {
-      phraseIdx = (phraseIdx + 1) % phrases.length;
-      tasbeehPhrase.textContent = phrases[phraseIdx];
+      setTimeout(() => {
+        phraseIdx = (phraseIdx + 1) % phrases.length;
+        tasbeehPhrase.style.opacity = "0";
+        setTimeout(() => {
+          tasbeehPhrase.textContent = phrases[phraseIdx];
+          tasbeehPhrase.style.opacity = "1";
+        }, 180);
+      }, 450);
     }
   });
 
   document.getElementById("resetTasbeeh").addEventListener("click", () => {
     count = 0;
     phraseIdx = 0;
-    tasbeehBtn.textContent = "0";
     tasbeehPhrase.textContent = phrases[0];
+    renderIstighfar();
   });
 
-  // نموذج التخصيص ونسخ ومشاركة الرابط المختصر
   const toggleFormBtn = document.getElementById("toggleFormBtn");
   const customForm = document.getElementById("customForm");
   const copyFeedback = document.getElementById("copyFeedback");
@@ -370,19 +514,6 @@ document.addEventListener("DOMContentLoaded", () => {
   toggleFormBtn.addEventListener("click", () => {
     customForm.classList.toggle("hidden");
   });
-
-  function buildShareUrl() {
-    const baseUrl = window.location.href.split(/[?#]/)[0];
-    const toVal = inputRecipient.value.trim();
-    const fromVal = inputSender.value.trim();
-    const msgVal = inputMessage.value.trim();
-
-    if (!isForAll && !toVal && !fromVal && (!msgVal || msgVal === defaultMessage)) {
-      return baseUrl;
-    }
-    const token = encodeShareData(isForAll, toVal, fromVal, msgVal);
-    return baseUrl + "?d=" + token;
-  }
 
   customForm.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -394,14 +525,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (fromVal) displaySender.textContent = fromVal;
     activeMessage = msgVal || defaultMessage;
     typeMessage(activeMessage);
+    updateCreatorEditLink();
 
     const shareUrl = buildShareUrl();
-    try {
-      await navigator.clipboard.writeText(shareUrl);
+    const copied = await copyTextSafe(shareUrl);
+    if (copied) {
       copyFeedback.textContent = isForAll
         ? "تم تجهيز تهنئة للجميع ونسخ الرابط المختصر ✨"
         : "تم تحديث البطاقة ونسخ الرابط المختصر ✨";
-    } catch {
+    } else {
       window.history.replaceState({}, "", shareUrl);
       copyFeedback.textContent = "تم التحديث! انسخ الرابط من شريط العنوان.";
     }
@@ -419,16 +551,13 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       } catch {}
     } else {
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        copyFeedback.textContent = "تم نسخ الرابط المختصر للمشاركة!";
-      } catch {
-        copyFeedback.textContent = shareUrl;
-      }
+      const copied = await copyTextSafe(shareUrl);
+      copyFeedback.textContent = copied
+        ? "تم نسخ الرابط المختصر للمشاركة!"
+        : shareUrl;
     }
   });
 
-  // غبار ذهبي متطاير في الخلفية (يتوقف مؤقتاً عند إخفاء التبويب لتخفيف العبء)
   const canvas = document.getElementById("dustCanvas");
   const ctx = canvas.getContext("2d");
   let particles = [];
