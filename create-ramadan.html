@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>خصّص بطاقتك الرمضانية | ليلتنا</title>
+  <meta name="description" content="صفحة مخصصة لصناعة وإرسال بطاقة تهنئة رمضانية فاخرة باسم من تحب أو للجميع من ليلتنا" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="create-ramadan.css?v=20261229-fix4" />
+</head>
+<body>
+  <audio id="bgMusic" src="marhabhelea1.mp3" preload="auto" autoplay loop playsinline></audio>
+
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="bg-overlay" aria-hidden="true"></div>
+  <canvas id="dustCanvas" aria-hidden="true"></canvas>
+
+  <header class="top-bar">
+    <a href="countdown.html" class="brand-link" aria-label="العودة إلى صفحة العد التنازلي">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>ليلتنا</span>
+    </a>
+    <button id="audioToggle" class="audio-btn" type="button" aria-label="تشغيل أو إيقاف الموسيقى">
+      <span class="eq-bars" id="eqBars" aria-hidden="true">
+        <i></i><i></i><i></i>
+      </span>
+      <span id="audioText">تشغيل</span>
+    </button>
+  </header>
+
+  <main class="container">
+    <section class="creator-card card-float">
+      <div class="card-shine" aria-hidden="true"></div>
+      <div class="card-inner">
+        <span class="ornament-line"></span>
+        <p class="eyebrow">✦ إهداء ليلتنا ✦</p>
+        <h1 class="main-title shimmer-text">خصّص بطاقتك الرمضانية</h1>
+        <p class="subtitle">
+          اكتب اسم من تحب أو اختر تهنئة للجميع مع رسالتك الخاصة، ثم اضغط إنشاء لتفتح بطاقتك جاهزة للنسخ والمشاركة.
+        </p>
+
+        <!-- معاينة مختصرة تتحدث فورياً أثناء الكتابة -->
+        <div class="live-preview" aria-live="polite">
+          <div class="preview-row">
+            <span id="previewPrefix" class="preview-label">إلى الغالي/ة</span>
+            <strong id="previewRecipient">أحبائنا الأعزاء</strong>
+          </div>
+          <div class="preview-divider" aria-hidden="true"></div>
+          <div class="preview-row">
+            <span class="preview-label">مع خالص الود</span>
+            <strong id="previewSender">عائلة ليلتنا</strong>
+          </div>
+        </div>
+
+        <form id="customForm" class="custom-form">
+          <div class="mode-switch" role="tablist" aria-label="نوع التهنئة">
+            <button type="button" id="modeSingle" class="mode-btn active" role="tab" aria-selected="true">لشخص واحد</button>
+            <button type="button" id="modeAll" class="mode-btn" role="tab" aria-selected="false">تهنئة للجميع</button>
+          </div>
+
+          <div class="form-group">
+            <label for="inputRecipient" id="recipientLabel">اسم المُهدى إليه</label>
+            <input type="text" id="inputRecipient" placeholder="مثال: أحمد، العائلة الكريمة..." maxlength="50" autocomplete="off" />
+          </div>
+
+          <div class="form-group">
+            <label for="inputSender">اسم المُرسل</label>
+            <input type="text" id="inputSender" placeholder="اكتب اسمك هنا..." maxlength="50" autocomplete="off" />
+          </div>
+
+          <div class="form-group">
+            <label for="inputMessage">رسالة خاصة (اختياري)</label>
+            <textarea id="inputMessage" rows="3" placeholder="اكتب كلماتك الدافئة..." maxlength="260"></textarea>
+          </div>
+
+          <button type="submit" id="createBtn" class="gold-btn pulse-glow submit-btn">
+            <span>إنشاء البطاقة</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <div class="secondary-actions">
+            <button type="button" id="copyLinkBtn" class="outline-btn small-btn">نسخ الرابط</button>
+            <button type="button" id="shareBtn" class="outline-btn small-btn">مشاركة</button>
+          </div>
+
+          <p id="copyFeedback" class="copy-feedback" role="status"></p>
+        </form>
+
+        <div class="sub-links">
+          <a href="countdown.html" class="text-link">العودة للعد التنازلي</a>
+          <span class="dot-sep" aria-hidden="true">•</span>
+          <a href="ramadan.html" class="text-link">صفحة التهنئة العادية</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a href="https://liltana.store/" target="_blank" rel="noopener noreferrer">صُنع بحب من ليلتنا</a>
+  </footer>
+
+  <script src="create-ramadan.js?v=20261229-fix4"></script>
+</body>
+</html>
