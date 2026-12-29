@@ -29,14 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
       attempt.then(() => updateAudioUI(true)).catch(() => updateAudioUI(false));
     }
   }
-
-  tryPlayMusic();
-  const unlockMusic = () => {
-    if (!userPaused && bgMusic.paused) tryPlayMusic();
-  };
-  ["pointerdown", "touchstart", "keydown"].forEach((eventName) => {
-    window.addEventListener(eventName, unlockMusic, { passive: true });
-  });
+  // لا يبدأ الصوت تلقائياً؛ التشغيل والإيقاف من زر الموسيقى فقط.
 
   bgMusic.addEventListener("playing", () => updateAudioUI(true));
   bgMusic.addEventListener("pause", () => updateAudioUI(false));
@@ -239,7 +232,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // فتح بطاقة التهنئة بأنيميشن ناعم مع بدء الكتابة
   openBtn.addEventListener("click", () => {
-    tryPlayMusic();
     introScreen.style.transition = "opacity 0.5s ease, transform 0.5s ease";
     introScreen.style.opacity = "0";
     introScreen.style.transform = "translateY(-18px) scale(0.97)";
