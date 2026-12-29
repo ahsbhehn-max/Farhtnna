@@ -19,14 +19,22 @@ document.addEventListener("DOMContentLoaded", () => {
     eqBars.classList.toggle("playing", playing);
   }
   function tryPlayMusic() {
-    bgMusic.play().then(() => updateAudioUI(true)).catch(() => updateAudioUI(false));
+    bgMusic.play()
+      .then(() => {
+        updateAudioUI(true);
+        window.removeEventListener("pointerdown", unlockOnFirstTouch);
+      })
+      .catch(() => updateAudioUI(false));
   }
-  tryPlayMusic();
-  const unlockOnFirstTouch = () => {
+
+  // استثناء زر الصوت من مستمع اللمس حتى لا يبدأ الصوت ثم يتوقف في الضغطة نفسها.
+  function unlockOnFirstTouch(event) {
+    if (audioToggle.contains(event.target)) return;
     if (!isPlaying) tryPlayMusic();
-    window.removeEventListener("pointerdown", unlockOnFirstTouch);
-  };
-  window.addEventListener("pointerdown", unlockOnFirstTouch, { once: true });
+  }
+
+  tryPlayMusic();
+  window.addEventListener("pointerdown", unlockOnFirstTouch);
   bgMusic.addEventListener("ended", () => {
     currentTrack = (currentTrack + 1) % playlist.length;
     bgMusic.src = playlist[currentTrack];
