@@ -282,11 +282,53 @@ body {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
   color: var(--text-soft);
 }
 
-/* العداد التنازلي + رسالة استقبال رمضان */
+/* شريط النسخ والمشاركة للمُنشئ (يظهر عند ?created=1) */
+.creator-share-bar {
+  background: rgba(8, 38, 31, 0.78);
+  border: 1px solid rgba(212, 175, 55, 0.52);
+  border-radius: 16px;
+  padding: 14px 12px 12px;
+  margin-bottom: 18px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 0 18px rgba(212, 175, 55, 0.08);
+  animation: heroReveal 0.6s ease forwards;
+}
+
+.creator-share-title {
+  color: var(--gold-light);
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.creator-share-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.creator-edit-link {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.84rem;
+  color: var(--text-soft);
+  text-decoration: underline;
+  transition: color 0.2s ease;
+}
+
+.creator-edit-link:hover {
+  color: var(--gold-light);
+}
+
+.creator-share-bar .copy-feedback {
+  margin-top: 8px;
+}
+
+/* العداد التنازلي + رسالة استقبال رمضان (الأيام على اليسار) */
 .countdown-box {
   background: rgba(3, 19, 15, 0.65);
   border: 1px solid rgba(212, 175, 55, 0.28);
@@ -305,6 +347,7 @@ body {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
+  direction: ltr;
 }
 
 .time-unit {
@@ -317,11 +360,15 @@ body {
   display: block;
   font-size: 1.4rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
 }
 
 .time-unit small {
+  display: block;
   font-size: 0.76rem;
   color: var(--text-soft);
+  direction: rtl;
 }
 
 .ramadan-welcome {
@@ -361,6 +408,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  overflow: visible;
 }
 
 .extra-title {
@@ -391,30 +439,107 @@ body {
 .tasbeeh-phrase {
   font-size: 0.94rem;
   color: var(--text-soft);
+  transition: opacity 0.2s ease;
 }
 
-.tasbeeh-counter {
-  width: 58px;
-  height: 58px;
+/* زر الاستغفار بنفس حلقة وأنيميشن ضغطة العداد */
+.tasbeeh-counter.tasbeeh-ring-btn {
+  position: relative;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #f7df8d, #c69a28);
-  color: #06211b;
-  border: none;
-  font-size: 1.35rem;
-  font-weight: 700;
+  border: 0;
+  background: radial-gradient(circle at 35% 30%, rgba(20, 74, 60, 0.92), rgba(4, 22, 18, 0.96));
   cursor: pointer;
-  box-shadow: 0 0 18px rgba(212, 175, 55, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 22px rgba(212, 175, 55, 0.2);
   transition: transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overflow: visible;
 }
 
-.tasbeeh-counter:active {
-  transform: scale(0.92);
+.tasbeeh-counter.tasbeeh-ring-btn:active {
+  transform: scale(0.94);
+}
+
+.tasbeeh-counter.tasbeeh-ring-btn.tap-ripple::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 243, 196, 0.78);
+  animation: ringRipple 0.5s ease-out forwards;
+  pointer-events: none;
+}
+
+.progress-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 6;
+}
+
+.ring-progress {
+  fill: none;
+  stroke: url(#ringGoldGrad);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 263.89;
+  stroke-dashoffset: 263.89;
+  transition: stroke-dashoffset 0.28s ease;
+}
+
+.tasbeeh-btn-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.tasbeeh-num {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.tasbeeh-sub {
+  margin-top: 3px;
+  font-size: 0.68rem;
+  color: var(--text-soft);
+}
+
+.tasbeeh-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: var(--text-soft);
+}
+
+.tasbeeh-total strong {
+  color: var(--gold-light);
+  font-variant-numeric: tabular-nums;
 }
 
 .reset-link {
   background: none;
   border: none;
   color: var(--text-soft);
+  font-family: inherit;
   font-size: 0.78rem;
   text-decoration: underline;
   cursor: pointer;
@@ -451,6 +576,12 @@ body {
   font-family: inherit;
   font-size: 0.94rem;
   cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.outline-btn:hover {
+  background: rgba(212, 175, 55, 0.16);
+  transform: translateY(-1px);
 }
 
 .small-btn {
@@ -580,6 +711,11 @@ body {
 @keyframes blinkCursor {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
+}
+
+@keyframes ringRipple {
+  0% { transform: scale(1); opacity: 0.85; }
+  100% { transform: scale(1.24); opacity: 0; }
 }
 
 @keyframes eq {
