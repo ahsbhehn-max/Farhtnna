@@ -9,7 +9,6 @@ document.addEventListener("DOMContentLoaded", () => {
   let userPaused = false;
   let wantPlay = false;
 
-  // لا نحذف src ولا نستدعي load() إذا كان محمّلاً من HTML حتى لا ينقطع التحميل المسبق
   if (!bgMusic.getAttribute("src")) {
     bgMusic.src = TRACK_SRC;
   }
@@ -29,7 +28,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (userPaused) return;
     wantPlay = true;
 
-    // إعادة التحميل فقط في حال حدوث خطأ سابق في الشبكة أو فك الترميز
     if (bgMusic.error) {
       bgMusic.load();
     }
@@ -101,7 +99,6 @@ document.addEventListener("DOMContentLoaded", () => {
     updateAudioUI(false, "الصوت غير متاح");
   });
 
-  // محاولة تشغيل تلقائي فورية (وإذا منعها المتصفح يبدأ عند أول لمسة)
   if (!bgMusic.paused) {
     wantPlay = true;
     updateAudioUI(true);
