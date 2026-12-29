@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (playing) {
       audioText.textContent = customText || "إيقاف";
       eqBars.classList.add("playing");
-      audioHint.classList.add("hint-hidden");
+      if (audioHint) audioHint.classList.add("hint-hidden");
     } else {
       audioText.textContent = customText || "تشغيل";
       eqBars.classList.remove("playing");
