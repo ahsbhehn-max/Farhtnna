@@ -159,9 +159,18 @@ document.addEventListener("DOMContentLoaded", () => {
     void tasbeehBtn.offsetWidth;
     tasbeehBtn.classList.add("tap-ripple");
     if (current % 33 === 0) {
+      const completedIdx = state.activeIdx;
       clearTimeout(feedbackTimeout);
-      tasbeehFeedback.textContent = `ما شاء الله! أتممت ${current} من «${dhikrList[state.activeIdx]}» ✨`;
-      feedbackTimeout = setTimeout(() => { tasbeehFeedback.textContent = ""; }, 3200);
+      tasbeehFeedback.textContent = `ما شاء الله! أتممت 33 تسبيحة من «${dhikrList[completedIdx]}»`;
+      feedbackTimeout = setTimeout(() => {
+        if (state.activeIdx !== completedIdx || state.counts[completedIdx] !== current) return;
+        state.activeIdx = (completedIdx + 1) % dhikrList.length;
+        tasbeehFeedback.textContent = "ننتقل إلى الذكر التالي";
+        saveState();
+        renderChips();
+        renderTasbeeh();
+        feedbackTimeout = setTimeout(() => { tasbeehFeedback.textContent = ""; }, 1800);
+      }, 900);
     }
   });
   resetCurrentBtn.addEventListener("click", () => {
