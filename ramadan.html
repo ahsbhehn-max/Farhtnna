@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="ramadan.css" />
+  <link rel="stylesheet" href="ramadan.css?v=20261229-fix4" />
 </head>
 <body>
   <!-- عنصر الصوت في أعلى الصفحة ليبدأ المتصفح تحميله فوراً -->
@@ -65,7 +65,18 @@
             <strong id="displaySender">عائلة ليلتنا</strong>
           </div>
 
-          <!-- العداد التنازلي فوق دعاء اليوم (يُستبدل بكلام استقبال رمضان عند الانتهاء) -->
+          <!-- شريط المشاركة للمُنشئ (يظهر فقط عند القدوم من صفحة الإنشاء ?created=1) -->
+          <div id="creatorShareBar" class="creator-share-bar hidden">
+            <p class="creator-share-title">✦ بطاقتك جاهزة للمشاركة ✦</p>
+            <div class="creator-share-actions">
+              <button type="button" id="creatorCopyBtn" class="gold-btn small-btn">نسخ الرابط</button>
+              <button type="button" id="creatorShareBtn" class="outline-btn small-btn">مشاركة</button>
+            </div>
+            <a href="create-ramadan.html" id="creatorEditLink" class="creator-edit-link">تعديل البطاقة</a>
+            <p id="creatorFeedback" class="copy-feedback" role="status"></p>
+          </div>
+
+          <!-- العداد التنازلي فوق دعاء اليوم (الأيام يساراً - يُستبدل بكلام استقبال رمضان عند الانتهاء) -->
           <div class="countdown-box">
             <div id="countdownActive">
               <p class="countdown-label">الوقت المتبقي لشهر رمضان المبارك</p>
@@ -84,7 +95,7 @@
             </div>
           </div>
 
-          <!-- إضافات رمضانية مميزة: دعاء متجدد + استغفار سريع -->
+          <!-- إضافات رمضانية مميزة: دعاء متجدد + استغفار سريع بحلقة وأنيميشن العداد -->
           <div class="extras-grid">
             <div class="extra-box dua-box">
               <p class="extra-title">دعاء اليوم</p>
@@ -97,12 +108,31 @@
             <div class="extra-box tasbeeh-box">
               <p class="extra-title">استغفار سريع</p>
               <div id="tasbeehPhrase" class="tasbeeh-phrase">أستغفر الله</div>
-              <button id="tasbeehBtn" class="tasbeeh-counter" type="button">0</button>
-              <button id="resetTasbeeh" class="reset-link" type="button">تصفير</button>
+              <button id="tasbeehBtn" class="tasbeeh-counter tasbeeh-ring-btn" type="button" aria-label="اضغط للاستغفار">
+                <svg class="progress-ring" viewBox="0 0 100 100" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="ringGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#fff3c4" />
+                      <stop offset="50%" stop-color="#d4af37" />
+                      <stop offset="100%" stop-color="#a8801e" />
+                    </linearGradient>
+                  </defs>
+                  <circle class="ring-track" cx="50" cy="50" r="42" />
+                  <circle id="ringProgress" class="ring-progress" cx="50" cy="50" r="42" />
+                </svg>
+                <span class="tasbeeh-btn-inner">
+                  <span id="tasbeehCount" class="tasbeeh-num">0</span>
+                  <span class="tasbeeh-sub">من 33</span>
+                </span>
+              </button>
+              <div class="tasbeeh-meta">
+                <span class="tasbeeh-total">الإجمالي: <strong id="tasbeehTotal">0</strong></span>
+                <button id="resetTasbeeh" class="reset-link" type="button">تصفير</button>
+              </div>
             </div>
           </div>
 
-          <!-- تخصيص ومشاركة الرابط -->
+          <!-- تخصيص ومشاركة الرابط (تبقى كما هي في صفحة التهنئة العادية) -->
           <div class="actions-bar">
             <button id="toggleFormBtn" class="outline-btn" type="button">خصّص بطاقتك وأرسلها</button>
           </div>
@@ -143,6 +173,6 @@
     </a>
   </footer>
 
-  <script src="ramadan.js"></script>
+  <script src="ramadan.js?v=20261229-fix4"></script>
 </body>
 </html>
