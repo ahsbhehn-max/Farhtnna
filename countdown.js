@@ -3,55 +3,125 @@ document.addEventListener("DOMContentLoaded", () => {
   const audioToggle = document.getElementById("audioToggle");
   const audioText = document.getElementById("audioText");
   const eqBars = document.getElementById("eqBars");
-  const audioHint = document.getElementById("audioHint");
-  const TRACK_SRC = "./marhabhelea1.mp3?v=20261229-fix1";
-  let isPlaying = false;
-  let userPaused = false;
 
-  bgMusic.pause();
-  bgMusic.removeAttribute("src");
-  bgMusic.preload = "none";
+  // تأكد من تطابق حالة الأحرف مع اسم الملف المرفوع على الاستضافة
+  const TRACK_SRC = "marhabhelea1.mp3";
+  let userPaused = false;
+  let wantPlay = false;
+
+  // لا نحذف src ولا نستدعي load() إذا كان محمّلاً من HTML حتى لا ينقطع التحميل المسبق
+  if (!bgMusic.getAttribute("src")) {
+    bgMusic.src = TRACK_SRC;
+  }
   bgMusic.loop = true;
-  let musicLoaded = false;
 
   function updateAudioUI(playing, customText = "") {
-    isPlaying = playing;
     audioText.textContent = customText || (playing ? "إيقاف" : "تشغيل");
     eqBars.classList.toggle("playing", playing);
-    if (playing && audioHint) audioHint.classList.add("hint-hidden");
   }
 
-  function tryPlayMusic() {
+  function removeUnlockListeners() {
+    window.removeEventListener("click", unlockOnFirstTap);
+    window.removeEventListener("touchend", unlockOnFirstTap);
+  }
+
+  function tryPlayMusic(fromUserGesture = false) {
     if (userPaused) return;
-    if (!musicLoaded) {
-      bgMusic.src = TRACK_SRC;
-      musicLoaded = true;
+    wantPlay = true;
+
+    // إعادة التحميل فقط في حال حدوث خطأ سابق في الشبكة أو فك الترميز
+    if (bgMusic.error) {
       bgMusic.load();
     }
-    audioText.textContent = "جاري التحميل...";
+
+    if (!bgMusic.paused) {
+      updateAudioUI(true);
+      removeUnlockListeners();
+      return;
+    }
+
+    if (fromUserGesture && bgMusic.readyState < 3) {
+      audioText.textContent = "جاري التحميل...";
+    }
+
     const attempt = bgMusic.play();
     if (attempt && typeof attempt.then === "function") {
-      attempt.then(() => updateAudioUI(true)).catch(() => {
-        updateAudioUI(false, "تعذّر التشغيل");
-        audioText.textContent = "إعادة المحاولة";
-      });
+      attempt
+        .then(() => {
+          wantPlay = true;
+          updateAudioUI(true);
+          removeUnlockListeners();
+        })
+        .catch((err) => {
+          if (err && err.name === "NotAllowedError") {
+            wantPlay = false;
+            updateAudioUI(false, "تشغيل");
+          } else if (err && err.name === "AbortError") {
+            return;
+          } else if (fromUserGesture) {
+            wantPlay = false;
+            updateAudioUI(false, "إعادة المحاولة");
+          } else {
+            wantPlay = false;
+            updateAudioUI(false, "تشغيل");
+          }
+        });
     }
   }
 
-  // لا يبدأ الصوت تلقائياً؛ التشغيل والإيقاف من الزر فقط.
-  bgMusic.addEventListener("playing", () => updateAudioUI(true));
+  function unlockOnFirstTap(e) {
+    if (e.target.closest("#audioToggle")) return;
+    if (userPaused) {
+      removeUnlockListeners();
+      return;
+    }
+    if (bgMusic.paused) {
+      tryPlayMusic(true);
+    } else {
+      removeUnlockListeners();
+    }
+  }
+
+  bgMusic.addEventListener("playing", () => {
+    wantPlay = true;
+    updateAudioUI(true);
+    removeUnlockListeners();
+  });
   bgMusic.addEventListener("pause", () => updateAudioUI(false));
-  bgMusic.addEventListener("error", () => updateAudioUI(false, "تعذّر تحميل الصوت"));
+  bgMusic.addEventListener("waiting", () => {
+    if (wantPlay && !userPaused && !bgMusic.paused) {
+      audioText.textContent = "جاري التحميل...";
+    }
+  });
+  bgMusic.addEventListener("canplay", () => {
+    if (!bgMusic.paused) updateAudioUI(true);
+  });
+  bgMusic.addEventListener("error", () => {
+    wantPlay = false;
+    updateAudioUI(false, "الصوت غير متاح");
+  });
+
+  // محاولة تشغيل تلقائي فورية (وإذا منعها المتصفح يبدأ عند أول لمسة)
+  if (!bgMusic.paused) {
+    wantPlay = true;
+    updateAudioUI(true);
+  } else {
+    tryPlayMusic(false);
+    window.addEventListener("click", unlockOnFirstTap, { passive: true });
+    window.addEventListener("touchend", unlockOnFirstTap, { passive: true });
+  }
 
   audioToggle.addEventListener("click", (e) => {
     e.stopPropagation();
     if (!bgMusic.paused) {
       userPaused = true;
+      wantPlay = false;
+      removeUnlockListeners();
       bgMusic.pause();
       updateAudioUI(false);
     } else {
       userPaused = false;
-      tryPlayMusic();
+      tryPlayMusic(true);
     }
   });
 
@@ -59,13 +129,18 @@ document.addEventListener("DOMContentLoaded", () => {
   const countdownActive = document.getElementById("countdownActive");
   const ramadanWelcome = document.getElementById("ramadanWelcome");
   const els = {
-    days: document.getElementById("days"), hours: document.getElementById("hours"),
-    minutes: document.getElementById("minutes"), seconds: document.getElementById("seconds"),
-    daysBar: document.getElementById("daysBar"), hoursBar: document.getElementById("hoursBar"),
-    minutesBar: document.getElementById("minutesBar"), secondsBar: document.getElementById("secondsBar")
+    days: document.getElementById("days"),
+    hours: document.getElementById("hours"),
+    minutes: document.getElementById("minutes"),
+    seconds: document.getElementById("seconds"),
+    daysBar: document.getElementById("daysBar"),
+    hoursBar: document.getElementById("hoursBar"),
+    minutesBar: document.getElementById("minutesBar"),
+    secondsBar: document.getElementById("secondsBar")
   };
   const prevValues = { days: null, hours: null, minutes: null, seconds: null };
   let countdownTimer = null;
+
   function setAnimatedDigit(key, value) {
     const formatted = String(value).padStart(2, "0");
     if (prevValues[key] === formatted) return;
@@ -74,11 +149,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (prevValues[key] !== null) {
       const wrap = el.parentElement;
       const card = el.closest(".time-card");
-      if (wrap) { wrap.classList.remove("digit-pop"); void wrap.offsetWidth; wrap.classList.add("digit-pop"); }
-      if (card) { card.classList.remove("card-tick"); void card.offsetWidth; card.classList.add("card-tick"); }
+      if (wrap) {
+        wrap.classList.remove("digit-pop");
+        void wrap.offsetWidth;
+        wrap.classList.add("digit-pop");
+      }
+      if (card) {
+        card.classList.remove("card-tick");
+        void card.offsetWidth;
+        card.classList.add("card-tick");
+      }
     }
     prevValues[key] = formatted;
   }
+
   let burstTriggered = false;
   function updateCountdown() {
     const diff = targetDate - Date.now();
@@ -86,7 +170,10 @@ document.addEventListener("DOMContentLoaded", () => {
       countdownActive.classList.add("hidden");
       ramadanWelcome.classList.remove("hidden");
       if (countdownTimer) clearInterval(countdownTimer);
-      if (!burstTriggered) { burstTriggered = true; spawnCelebrationBurst(); }
+      if (!burstTriggered) {
+        burstTriggered = true;
+        spawnCelebrationBurst();
+      }
       return;
     }
     const days = Math.floor(diff / 86400000);
@@ -120,6 +207,7 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     }
   } catch {}
+
   function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
   }
@@ -155,6 +243,7 @@ document.addEventListener("DOMContentLoaded", () => {
       dhikrChipsEl.appendChild(btn);
     });
   }
+
   function renderTasbeeh() {
     const current = state.counts[state.activeIdx];
     const cycleCount = current === 0 ? 0 : (current % 33 === 0 ? 33 : current % 33);
@@ -165,6 +254,7 @@ document.addEventListener("DOMContentLoaded", () => {
     grandTotalEl.textContent = String(state.total);
     ringProgress.style.strokeDashoffset = String(offset);
   }
+
   let feedbackTimeout = null;
   tasbeehBtn.addEventListener("click", () => {
     state.counts[state.activeIdx] += 1;
@@ -191,6 +281,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }, 900);
     }
   });
+
   resetCurrentBtn.addEventListener("click", () => {
     state.counts[state.activeIdx] = 0;
     tasbeehFeedback.textContent = "تم تصفير عداد الذكر الحالي";
@@ -199,6 +290,7 @@ document.addEventListener("DOMContentLoaded", () => {
     clearTimeout(feedbackTimeout);
     feedbackTimeout = setTimeout(() => { tasbeehFeedback.textContent = ""; }, 2000);
   });
+
   resetAllBtn.addEventListener("click", () => {
     clearTimeout(feedbackTimeout);
     state.activeIdx = 0;
@@ -210,6 +302,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderTasbeeh();
     feedbackTimeout = setTimeout(() => { tasbeehFeedback.textContent = ""; }, 2000);
   });
+
   renderChips();
   renderTasbeeh();
 
@@ -235,6 +328,7 @@ document.addEventListener("DOMContentLoaded", () => {
       duaText.style.opacity = "1";
     }, 220);
   });
+
   document.getElementById("copyDuaBtn").addEventListener("click", async () => {
     const text = duas[duaIndex];
     try {
@@ -251,6 +345,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let particles = [];
   let sparkles = [];
   let animId = null;
+
   function initDust() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
@@ -264,6 +359,7 @@ document.addEventListener("DOMContentLoaded", () => {
       alpha: Math.random() * 0.55 + 0.2
     }));
   }
+
   function spawnCelebrationBurst() {
     const cx = canvas.width / 2;
     const cy = Math.min(canvas.height * 0.4, 300);
@@ -271,19 +367,30 @@ document.addEventListener("DOMContentLoaded", () => {
       const angle = Math.random() * Math.PI * 2;
       const speed = Math.random() * 3.8 + 1.2;
       sparkles.push({
-        x: cx, y: cy, vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 1.2, r: Math.random() * 2.6 + 1,
-        life: 1, decay: Math.random() * 0.015 + 0.008
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.2,
+        r: Math.random() * 2.6 + 1,
+        life: 1,
+        decay: Math.random() * 0.015 + 0.008
       });
     }
   }
+
   function animateDust() {
-    if (document.hidden) { animId = null; return; }
+    if (document.hidden) {
+      animId = null;
+      return;
+    }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const p of particles) {
       p.x += p.vx;
       p.y += p.vy;
-      if (p.y < -5) { p.y = canvas.height + 5; p.x = Math.random() * canvas.width; }
+      if (p.y < -5) {
+        p.y = canvas.height + 5;
+        p.x = Math.random() * canvas.width;
+      }
       if (p.x < -5) p.x = canvas.width + 5;
       if (p.x > canvas.width + 5) p.x = -5;
       ctx.beginPath();
@@ -297,7 +404,10 @@ document.addEventListener("DOMContentLoaded", () => {
       s.y += s.vy;
       s.vy += 0.04;
       s.life -= s.decay;
-      if (s.life <= 0) { sparkles.splice(i, 1); continue; }
+      if (s.life <= 0) {
+        sparkles.splice(i, 1);
+        continue;
+      }
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(255, 243, 180, ${s.life})`;
@@ -305,6 +415,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     animId = requestAnimationFrame(animateDust);
   }
+
   initDust();
   animateDust();
   updateCountdown();
