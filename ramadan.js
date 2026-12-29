@@ -6,48 +6,83 @@ document.addEventListener("DOMContentLoaded", () => {
   const audioToggle = document.getElementById("audioToggle");
   const audioText = document.getElementById("audioText");
   const eqBars = document.getElementById("eqBars");
-  const TRACK_SRC = "./marhabhelea1.mp3?v=20261229-fix1";
-  let isPlaying = false;
+
+  // تأكد من تطابق حالة الأحرف مع اسم الملف المرفوع على الاستضافة (m صغيرة أو M كبيرة)
+  const TRACK_SRC = "marhabhelea1.mp3";
   let userPaused = false;
+  let wantPlay = true;
 
-  bgMusic.pause();
-  bgMusic.removeAttribute("src");
-  bgMusic.preload = "none";
+  // لا نغيّر src ولا نستدعي load() إذا كان محمّلاً من HTML حتى لا ينقطع التحميل
+  if (!bgMusic.getAttribute("src")) {
+    bgMusic.src = TRACK_SRC;
+  }
   bgMusic.loop = true;
-  let musicLoaded = false;
 
-  function updateAudioUI(playing) {
-    isPlaying = playing;
-    audioText.textContent = playing ? "إيقاف" : "تشغيل";
+  function updateAudioUI(playing, customLabel = "") {
+    audioText.textContent = customLabel || (playing ? "إيقاف" : "تشغيل");
     eqBars.classList.toggle("playing", playing);
   }
 
   function tryPlayMusic() {
     if (userPaused) return;
-    if (!musicLoaded) {
-      bgMusic.src = TRACK_SRC;
-      musicLoaded = true;
-      bgMusic.load();
+    wantPlay = true;
+    if (!bgMusic.paused) {
+      updateAudioUI(true);
+      return;
     }
-    audioText.textContent = "جاري التحميل...";
+
     const attempt = bgMusic.play();
     if (attempt && typeof attempt.then === "function") {
-      attempt.then(() => updateAudioUI(true)).catch(() => {
-        updateAudioUI(false);
-        audioText.textContent = "إعادة المحاولة";
-      });
+      attempt
+        .then(() => {
+          updateAudioUI(true);
+        })
+        .catch((err) => {
+          // إذا منع المتصفح التشغيل التلقائي ننتظر أول لمسة دون إظهار خطأ
+          if (err && err.name === "NotAllowedError") {
+            updateAudioUI(false, "تشغيل");
+          } else if (err && err.name === "AbortError") {
+            return;
+          } else {
+            updateAudioUI(false, "إعادة المحاولة");
+          }
+        });
     }
   }
-  // لا يبدأ الصوت تلقائياً؛ التشغيل والإيقاف من زر الموسيقى فقط.
 
   bgMusic.addEventListener("playing", () => updateAudioUI(true));
   bgMusic.addEventListener("pause", () => updateAudioUI(false));
-  bgMusic.addEventListener("error", () => updateAudioUI(false));
+  bgMusic.addEventListener("waiting", () => {
+    if (wantPlay && !userPaused) {
+      audioText.textContent = "جاري التحميل...";
+    }
+  });
+  bgMusic.addEventListener("canplay", () => {
+    if (!bgMusic.paused) updateAudioUI(true);
+  });
+  bgMusic.addEventListener("error", () => {
+    wantPlay = false;
+    updateAudioUI(false, "الصوت غير متاح");
+  });
+
+  // محاولة تشغيل تلقائي فورية عند فتح الصفحة
+  tryPlayMusic();
+
+  // تشغيل فوري عند أول لمسة في أي مكان (ما عدا زري الصوت والفتح)
+  const unlockOnFirstTap = (e) => {
+    if (e.target.closest("#audioToggle") || e.target.closest("#openBtn")) return;
+    if (bgMusic.paused && !userPaused) {
+      tryPlayMusic();
+    }
+    window.removeEventListener("pointerdown", unlockOnFirstTap);
+  };
+  window.addEventListener("pointerdown", unlockOnFirstTap);
 
   audioToggle.addEventListener("click", (e) => {
     e.stopPropagation();
     if (!bgMusic.paused) {
       userPaused = true;
+      wantPlay = false;
       bgMusic.pause();
       updateAudioUI(false);
     } else {
@@ -239,8 +274,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // فتح بطاقة التهنئة بأنيميشن ناعم مع بدء الكتابة
+  // فتح بطاقة التهنئة مع تشغيل الصوت فوراً داخل النقرة (قبل setTimeout)
   openBtn.addEventListener("click", () => {
+    tryPlayMusic();
     introScreen.style.transition = "opacity 0.5s ease, transform 0.5s ease";
     introScreen.style.opacity = "0";
     introScreen.style.transform = "translateY(-18px) scale(0.97)";
@@ -392,10 +428,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // غبار ذهبي متطاير في الخلفية
+  // غبار ذهبي متطاير في الخلفية (يتوقف مؤقتاً عند إخفاء التبويب لتخفيف العبء)
   const canvas = document.getElementById("dustCanvas");
   const ctx = canvas.getContext("2d");
   let particles = [];
+  let animId = null;
 
   function initDust() {
     canvas.width = window.innerWidth;
@@ -411,6 +448,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function animateDust() {
+    if (document.hidden) {
+      animId = null;
+      return;
+    }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const p of particles) {
       p.x += p.vx;
@@ -424,10 +465,13 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.fillStyle = "rgba(255, 232, 158, " + p.alpha + ")";
       ctx.fill();
     }
-    requestAnimationFrame(animateDust);
+    animId = requestAnimationFrame(animateDust);
   }
 
   initDust();
   animateDust();
   window.addEventListener("resize", initDust);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !animId) animateDust();
+  });
 });
