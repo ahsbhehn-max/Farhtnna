@@ -9,10 +9,10 @@ document.addEventListener("DOMContentLoaded", () => {
   let userPaused = false;
 
   bgMusic.pause();
-  bgMusic.src = TRACK_SRC;
-  bgMusic.preload = "auto";
+  bgMusic.removeAttribute("src");
+  bgMusic.preload = "none";
   bgMusic.loop = true;
-  bgMusic.load();
+  let musicLoaded = false;
 
   function updateAudioUI(playing, customText = "") {
     isPlaying = playing;
@@ -23,9 +23,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function tryPlayMusic() {
     if (userPaused) return;
+    if (!musicLoaded) {
+      bgMusic.src = TRACK_SRC;
+      musicLoaded = true;
+      bgMusic.load();
+    }
+    audioText.textContent = "جاري التحميل...";
     const attempt = bgMusic.play();
     if (attempt && typeof attempt.then === "function") {
-      attempt.then(() => updateAudioUI(true)).catch(() => updateAudioUI(false));
+      attempt.then(() => updateAudioUI(true)).catch(() => {
+        updateAudioUI(false, "تعذّر التشغيل");
+        audioText.textContent = "إعادة المحاولة";
+      });
     }
   }
 
