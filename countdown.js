@@ -4,37 +4,54 @@ document.addEventListener("DOMContentLoaded", () => {
   const audioText = document.getElementById("audioText");
   const eqBars = document.getElementById("eqBars");
   const audioHint = document.getElementById("audioHint");
-  const TRACK_SRC = "marhabhelea1.mp3";
+  const TRACK_SRC = "./marhabhelea1.mp3?v=20261229-fix1";
   let isPlaying = false;
+  let userPaused = false;
+
+  bgMusic.pause();
   bgMusic.src = TRACK_SRC;
+  bgMusic.preload = "auto";
   bgMusic.loop = true;
+  bgMusic.load();
 
   function updateAudioUI(playing, customText = "") {
     isPlaying = playing;
-    if (playing) {
-      audioText.textContent = customText || "إيقاف";
-      eqBars.classList.add("playing");
-      if (audioHint) audioHint.classList.add("hint-hidden");
-    } else {
-      audioText.textContent = customText || "تشغيل";
-      eqBars.classList.remove("playing");
+    audioText.textContent = customText || (playing ? "إيقاف" : "تشغيل");
+    eqBars.classList.toggle("playing", playing);
+    if (playing && audioHint) audioHint.classList.add("hint-hidden");
+  }
+
+  function tryPlayMusic() {
+    if (userPaused) return;
+    const attempt = bgMusic.play();
+    if (attempt && typeof attempt.then === "function") {
+      attempt.then(() => updateAudioUI(true)).catch(() => updateAudioUI(false));
     }
   }
-  function tryPlayMusic() {
-    bgMusic.play().then(() => updateAudioUI(true)).catch(() => updateAudioUI(false));
-  }
+
+  // نحاول التشغيل فور فتح الصفحة، ثم نعيد المحاولة مباشرة مع أول تفاعل مسموح.
   tryPlayMusic();
-  const unlockOnFirstInteraction = (e) => {
-    if (e.target.closest("#audioToggle")) return;
-    if (!isPlaying) tryPlayMusic();
-    window.removeEventListener("pointerdown", unlockOnFirstInteraction);
+  const unlockMusic = () => {
+    if (!userPaused && bgMusic.paused) tryPlayMusic();
   };
-  window.addEventListener("pointerdown", unlockOnFirstInteraction);
-  bgMusic.addEventListener("error", () => updateAudioUI(false, "الصوت غير متاح"));
+  ["pointerdown", "touchstart", "keydown"].forEach((eventName) => {
+    window.addEventListener(eventName, unlockMusic, { passive: true });
+  });
+
+  bgMusic.addEventListener("playing", () => updateAudioUI(true));
+  bgMusic.addEventListener("pause", () => updateAudioUI(false));
+  bgMusic.addEventListener("error", () => updateAudioUI(false, "تعذّر تحميل الصوت"));
+
   audioToggle.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (isPlaying) { bgMusic.pause(); updateAudioUI(false); }
-    else { tryPlayMusic(); }
+    if (!bgMusic.paused) {
+      userPaused = true;
+      bgMusic.pause();
+      updateAudioUI(false);
+    } else {
+      userPaused = false;
+      tryPlayMusic();
+    }
   });
 
   const targetDate = new Date("2027-02-08T00:00:00").getTime();
@@ -163,7 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
       clearTimeout(feedbackTimeout);
       tasbeehFeedback.textContent = `ما شاء الله! أتممت 33 تسبيحة من «${dhikrList[completedIdx]}»`;
       feedbackTimeout = setTimeout(() => {
-        if (state.activeIdx !== completedIdx || state.counts[completedIdx] !== current) return;
+        if (state.activeIdx !== completedIdx) return;
         state.activeIdx = (completedIdx + 1) % dhikrList.length;
         tasbeehFeedback.textContent = "ننتقل إلى الذكر التالي";
         saveState();
