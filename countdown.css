@@ -49,3 +49,6 @@ body{font-family:'Tajawal',sans-serif;background:radial-gradient(circle at top c
 @media(prefers-reduced-motion:reduce){.hero-bg,.countdown-stage,.stage-glow,.card-sweep,.time-shine,.pulse-glow,.shimmer-text,.shimmer-num{animation:none!important}.reveal-item{opacity:1;transform:none;animation:none}}
 /* Ensure the countdown stays visible if decorative animations fail. */
 .hero-section .reveal-item{opacity:1!important;transform:none!important;animation:none!important}
+
+/* Keep the Arabic tasbeeh heading fully visible on mobile browsers. */
+.tasbeeh-section .section-title{line-height:1.7;padding:.12em .08em .2em;overflow:visible;background:none!important;color:var(--gold-light)!important;-webkit-text-fill-color:var(--gold-light)!important}
