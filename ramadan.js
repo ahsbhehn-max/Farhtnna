@@ -2,56 +2,54 @@ document.addEventListener("DOMContentLoaded", () => {
   const introScreen = document.getElementById("introScreen");
   const greetingSection = document.getElementById("greetingSection");
   const openBtn = document.getElementById("openBtn");
-
   const bgMusic = document.getElementById("bgMusic");
   const audioToggle = document.getElementById("audioToggle");
   const audioText = document.getElementById("audioText");
   const eqBars = document.getElementById("eqBars");
-
-  // قائمة الأغاني: أغنية واحدة فقط، وتُعاد تلقائياً بعد انتهائها
-  const playlist = ["marhabhelea1.mp3"];
-  let currentTrack = 0;
+  const TRACK_SRC = "./marhabhelea1.mp3?v=20261229-fix1";
   let isPlaying = false;
+  let userPaused = false;
 
-  bgMusic.src = playlist[currentTrack];
+  bgMusic.pause();
+  bgMusic.src = TRACK_SRC;
+  bgMusic.preload = "auto";
+  bgMusic.loop = true;
+  bgMusic.load();
 
   function updateAudioUI(playing) {
     isPlaying = playing;
-    if (playing) {
-      audioText.textContent = "إيقاف";
-      eqBars.classList.add("playing");
-    } else {
-      audioText.textContent = "تشغيل";
-      eqBars.classList.remove("playing");
-    }
+    audioText.textContent = playing ? "إيقاف" : "تشغيل";
+    eqBars.classList.toggle("playing", playing);
   }
 
   function tryPlayMusic() {
-    bgMusic.play()
-      .then(() => updateAudioUI(true))
-      .catch(() => updateAudioUI(false));
+    if (userPaused) return;
+    const attempt = bgMusic.play();
+    if (attempt && typeof attempt.then === "function") {
+      attempt.then(() => updateAudioUI(true)).catch(() => updateAudioUI(false));
+    }
   }
 
   tryPlayMusic();
-
-  const unlockOnFirstTouch = () => {
-    if (!isPlaying) tryPlayMusic();
-    window.removeEventListener("pointerdown", unlockOnFirstTouch);
+  const unlockMusic = () => {
+    if (!userPaused && bgMusic.paused) tryPlayMusic();
   };
-  window.addEventListener("pointerdown", unlockOnFirstTouch, { once: true });
-
-  bgMusic.addEventListener("ended", () => {
-    currentTrack = (currentTrack + 1) % playlist.length;
-    bgMusic.src = playlist[currentTrack];
-    bgMusic.play().catch(() => {});
+  ["pointerdown", "touchstart", "keydown"].forEach((eventName) => {
+    window.addEventListener(eventName, unlockMusic, { passive: true });
   });
+
+  bgMusic.addEventListener("playing", () => updateAudioUI(true));
+  bgMusic.addEventListener("pause", () => updateAudioUI(false));
+  bgMusic.addEventListener("error", () => updateAudioUI(false));
 
   audioToggle.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (isPlaying) {
+    if (!bgMusic.paused) {
+      userPaused = true;
       bgMusic.pause();
       updateAudioUI(false);
     } else {
+      userPaused = false;
       tryPlayMusic();
     }
   });
