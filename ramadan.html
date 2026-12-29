@@ -11,21 +11,21 @@
   <link rel="stylesheet" href="ramadan.css" />
 </head>
 <body>
+  <!-- عنصر الصوت في أعلى الصفحة ليبدأ المتصفح تحميله فوراً -->
+  <audio id="bgMusic" src="marhabhelea1.mp3" preload="auto" autoplay loop playsinline></audio>
+
   <!-- الخلفية الواقعية مع حركة كاميرا سينمائية -->
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="bg-overlay" aria-hidden="true"></div>
   <canvas id="dustCanvas" aria-hidden="true"></canvas>
 
   <!-- زر التحكم بالموسيقى -->
-  <button id="audioToggle" class="audio-btn" aria-label="تشغيل أو إيقاف الموسيقى">
-    <span class="eq-bars" id="eqBars">
+  <button id="audioToggle" class="audio-btn" type="button" aria-label="تشغيل أو إيقاف الموسيقى">
+    <span class="eq-bars" id="eqBars" aria-hidden="true">
       <i></i><i></i><i></i>
     </span>
-    <span id="audioText">جاري التجهيز...</span>
+    <span id="audioText">تشغيل</span>
   </button>
-
-  <!-- عنصر الصوت المباشر: يبدأ بأغنية marhabhelea1.mp3 -->
-  <audio id="bgMusic" preload="none" playsinline></audio>
 
   <main class="container">
     <!-- شاشة البداية الفخمة -->
@@ -37,7 +37,7 @@
         <p class="subtitle">
           أقبلَ شهرُ النورِ والرحمات، حاملاً معه السكينة للقلوب والبركة للديار.
         </p>
-        <button id="openBtn" class="gold-btn pulse-glow">
+        <button id="openBtn" class="gold-btn pulse-glow" type="button">
           <span>افتح التهنئة</span>
         </button>
         <p class="audio-hint">الموسيقى تعمل تلقائياً • اضغط للدخول</p>
@@ -91,20 +91,20 @@
               <p id="duaText" class="dua-text">
                 اللهم بلّغنا رمضان لا فاقدين ولا مفقودين، وأعنّا فيه على الصيام والقيام.
               </p>
-              <button id="nextDuaBtn" class="mini-gold-btn">دعاء آخر</button>
+              <button id="nextDuaBtn" class="mini-gold-btn" type="button">دعاء آخر</button>
             </div>
 
             <div class="extra-box tasbeeh-box">
               <p class="extra-title">استغفار سريع</p>
               <div id="tasbeehPhrase" class="tasbeeh-phrase">أستغفر الله</div>
-              <button id="tasbeehBtn" class="tasbeeh-counter">0</button>
-              <button id="resetTasbeeh" class="reset-link">تصفير</button>
+              <button id="tasbeehBtn" class="tasbeeh-counter" type="button">0</button>
+              <button id="resetTasbeeh" class="reset-link" type="button">تصفير</button>
             </div>
           </div>
 
           <!-- تخصيص ومشاركة الرابط -->
           <div class="actions-bar">
-            <button id="toggleFormBtn" class="outline-btn">خصّص بطاقتك وأرسلها</button>
+            <button id="toggleFormBtn" class="outline-btn" type="button">خصّص بطاقتك وأرسلها</button>
           </div>
 
           <form id="customForm" class="custom-form hidden">
@@ -139,7 +139,7 @@
 
   <footer class="footer">
     <a href="https://liltana.store/" target="_blank" rel="noopener noreferrer">
-      صُنعت بكل حب بواسطة ليلتنا
+      صُنع بحب من ليلتنا
     </a>
   </footer>
 
