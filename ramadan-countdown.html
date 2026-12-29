@@ -6,7 +6,7 @@
 <meta name="description" content="العد التنازلي لشهر رمضان المبارك مع تسابيح وأدعية وبطاقات تهنئة فاخرة من ليلتنا">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="countdown.css?v=20261229-fix1">
+<link rel="stylesheet" href="countdown.css?v=20261229-fix2">
 </head>
 <body>
 <div class="hero-bg" aria-hidden="true"></div><div class="bg-overlay" aria-hidden="true"></div><canvas id="dustCanvas" aria-hidden="true"></canvas>
@@ -14,7 +14,7 @@
 <a href="https://liltana.store/" target="_blank" rel="noopener noreferrer" class="brand-link" aria-label="موقع ليلتنا"><span class="brand-dot" aria-hidden="true"></span><span>ليلتنا</span></a>
 <button id="audioToggle" class="audio-btn" type="button" aria-label="تشغيل أو إيقاف الموسيقى"><span class="eq-bars" id="eqBars" aria-hidden="true"><i></i><i></i><i></i></span><span id="audioText">تشغيل</span></button>
 </header>
-<audio id="bgMusic" src="./marhabhelea1.mp3?v=20261229-fix1" preload="auto" autoplay loop playsinline></audio>
+<audio id="bgMusic" src="./marhabhelea1.mp3?v=20261229-fix2" preload="auto" autoplay loop playsinline></audio>
 <main class="container">
 <section class="hero-section">
 <div class="section-badge reveal-item">✦ ليلتنا • العد التنازلي المبارك ✦</div>
@@ -35,7 +35,7 @@
 <section class="glass-card dua-card reveal-item"><div class="card-inner"><p class="card-eyebrow">✦ دعاء رمضاني ✦</p><p id="duaText" class="dua-text">اللهم بلّغنا رمضان لا فاقدين ولا مفقودين، وأعنّا فيه على الصيام والقيام.</p><div class="dua-actions"><button id="nextDuaBtn" type="button" class="gold-btn mini-gold-btn">دعاء آخر</button><button id="copyDuaBtn" type="button" class="outline-btn mini-btn">نسخ الدعاء</button></div><p id="duaFeedback" class="copy-feedback" role="status"></p></div></section>
 <section class="glass-card liltana-card reveal-item"><div class="card-inner"><span class="ornament-line"></span><h2 class="liltana-logo shimmer-text">ليلتنا</h2><p class="card-desc">في «ليلتنا»، نصمم صفحات وبطاقات إلكترونية فاخرة تخلّد لحظاتكم ومناسباتكم السعيدة وتصل إلى قلوب أحبتكم بلمسة أنيقة وسريعة على كل الأجهزة.</p><div class="liltana-links"><a href="https://liltana.store/" target="_blank" rel="noopener noreferrer" class="outline-btn link-btn">زيارة موقع ليلتنا</a><a href="ramadan.html" class="gold-btn mini-gold-btn link-btn">إرسال تهنئة</a></div></div></section>
 </main><footer class="footer"><a href="https://liltana.store/" target="_blank" rel="noopener noreferrer" class="footer-brand">صُنع بحب من ليلتنا</a></footer>
-<script src="countdown.js?v=20261229-fix1"></script>
+<script src="countdown.js?v=20261229-fix2"></script>
 <script>
 (function(){function startRamadanCountdown(){var target=new Date(2027,1,8,0,0,0).getTime();var ids=['days','hours','minutes','seconds'];function tick(){var box=document.getElementById('countdownActive'),welcome=document.getElementById('ramadanWelcome');if(!box||!welcome)return;var diff=target-Date.now();if(diff<=0){box.classList.add('hidden');welcome.classList.remove('hidden');return;}var values=[Math.floor(diff/86400000),Math.floor(diff/3600000)%24,Math.floor(diff/60000)%60,Math.floor(diff/1000)%60];ids.forEach(function(id,i){var el=document.getElementById(id);if(el)el.textContent=String(values[i]).padStart(2,'0');});}tick();setInterval(tick,1000);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startRamadanCountdown);else startRamadanCountdown();})();
 </script>
