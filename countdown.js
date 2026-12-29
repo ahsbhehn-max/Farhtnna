@@ -29,15 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // نحاول التشغيل فور فتح الصفحة، ثم نعيد المحاولة مباشرة مع أول تفاعل مسموح.
-  tryPlayMusic();
-  const unlockMusic = () => {
-    if (!userPaused && bgMusic.paused) tryPlayMusic();
-  };
-  ["pointerdown", "touchstart", "keydown"].forEach((eventName) => {
-    window.addEventListener(eventName, unlockMusic, { passive: true });
-  });
-
+  // لا يبدأ الصوت تلقائياً؛ التشغيل والإيقاف من الزر فقط.
   bgMusic.addEventListener("playing", () => updateAudioUI(true));
   bgMusic.addEventListener("pause", () => updateAudioUI(false));
   bgMusic.addEventListener("error", () => updateAudioUI(false, "تعذّر تحميل الصوت"));
@@ -199,12 +191,14 @@ document.addEventListener("DOMContentLoaded", () => {
     feedbackTimeout = setTimeout(() => { tasbeehFeedback.textContent = ""; }, 2000);
   });
   resetAllBtn.addEventListener("click", () => {
+    clearTimeout(feedbackTimeout);
+    state.activeIdx = 0;
     state.counts = dhikrList.map(() => 0);
     state.total = 0;
-    tasbeehFeedback.textContent = "تم تصفير جميع العدادات";
+    tasbeehFeedback.textContent = "تم تصفير جميع العدادات والعودة إلى أول ذكر";
     saveState();
+    renderChips();
     renderTasbeeh();
-    clearTimeout(feedbackTimeout);
     feedbackTimeout = setTimeout(() => { tasbeehFeedback.textContent = ""; }, 2000);
   });
   renderChips();
