@@ -1397,9 +1397,6 @@ function stopAudio() {
     try { activeAudioEl.pause(); activeAudioEl.currentTime = 0; } catch {}
     activeAudioEl = null;
   }
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-  }
   isPlayingAudio = false;
   updateAudioUI();
 }
@@ -1437,9 +1434,10 @@ async function toggleExplanationAudio(customText = null, customCacheKey = null) 
   const key = getApiKey();
 
   if (!key) {
-    audioStatusMsg = state.lang === 'en' ? 'Using browser voice' : 'صوت المتصفح الهادئ';
-    audioStatusWarn = false;
-    playBrowserFallback(textToRead);
+    audioStatusMsg = state.lang === 'en' ? 'Google AI Studio API key is missing' : 'مفتاح Google AI Studio غير موجود';
+    audioStatusWarn = true;
+    isPlayingAudio = false;
+    updateAudioUI();
     return;
   }
 
@@ -1500,34 +1498,20 @@ async function toggleExplanationAudio(customText = null, customCacheKey = null) 
       updateAudioUI();
     };
     audio.onerror = () => {
-      audioStatusMsg = 'تعذر تشغيل صوت استديو، تم التبديل لصوت المتصفح الهادئ';
+      audioStatusMsg = state.lang === 'en' ? 'Google AI Studio audio playback failed' : 'تعذر تشغيل صوت Google AI Studio';
       audioStatusWarn = true;
-      playBrowserFallback(textToRead);
+      isPlayingAudio = false;
+      activeAudioEl = null;
+      updateAudioUI();
     };
     await audio.play();
   } catch (err) {
-    audioStatusMsg = 'تعذر تشغيل صوت استديو، تم التبديل لصوت المتصفح الهادئ';
-    audioStatusWarn = true;
-    playBrowserFallback(textToRead);
-  }
-}
-
-function playBrowserFallback(text) {
-  if (!('speechSynthesis' in window)) {
-    audioStatusMsg = 'المتصفح لا يدعم الصوت حالياً';
+    audioStatusMsg = state.lang === 'en' ? 'Google AI Studio request failed. Check the API key or connection.' : 'فشل طلب صوت Google AI Studio. تحقق من المفتاح أو الاتصال بالإنترنت.';
     audioStatusWarn = true;
     isPlayingAudio = false;
+    activeAudioEl = null;
     updateAudioUI();
-    return;
   }
-  const u = new SpeechSynthesisUtterance(text);
-  const hasAr = /[\u0600-\u06FF]/.test(text);
-  u.lang = hasAr ? 'ar-SA' : 'en-US';
-  u.rate = 0.88;
-  u.onstart = () => { isPlayingAudio = true; updateAudioUI(); };
-  u.onend = () => { isPlayingAudio = false; updateAudioUI(); };
-  u.onerror = () => { isPlayingAudio = false; updateAudioUI(); };
-  window.speechSynthesis.speak(u);
 }
 
 /* =========================================================
@@ -1606,8 +1590,8 @@ function renderHeaderStatus() {
   const txt = document.getElementById('studioStatusText');
   pill.classList.toggle('ok', hasKey);
   txt.textContent = hasKey
-    ? 'مفتاح الاستديو محفوظ محلياً'
-    : 'وضع المتصفح الاحتياطي — أضف مفتاحك لصوت استديو';
+    ? 'صوت Google AI Studio جاهز'
+    : 'مفتاح Google AI Studio غير مضاف';
 }
 
 function renderFocalVisual(step) {
