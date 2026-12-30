@@ -1400,7 +1400,7 @@ function updateAudioUI() {
 }
 
 async function invokeBookAI(payload) {
- const res = await fetch("https://zfuniupjkcjbgjzqslwe.supabase.co/functions/v1/book-ai",{method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_6BWihXggJ6KiOxHDanl7hg_8I9FPPbX"},body:JSON.stringify(payload)});
+ const res = await fetch("https://zfuniupjkcjbgjzqslwe.supabase.co/functions/v1/book-ai",{method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_6BWihXggJ6KiOxHDanl7hg_8I9FPPbX","Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpmdW5pdXBqa2NqYmdqenFzbHdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNTExODcsImV4cCI6MjExMjgyNzE4N30.XSTh6etHX-5gIjzB-6nbfVsgLygiqsOynkotZ9RwQ_4"},body:JSON.stringify(payload)});
  const data=await res.json(); if(!res.ok) throw new Error(data?.error||("HTTP "+res.status)); return data;
 }
 async function toggleExplanationAudio(customText=null,customCacheKey=null) {
