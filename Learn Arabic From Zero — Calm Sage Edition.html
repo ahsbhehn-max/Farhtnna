@@ -1010,18 +1010,7 @@
         <button class="icon-close" type="button" onclick="closeModal('studioModal')" aria-label="إغلاق">✕</button>
       </div>
 
-      <div class="status-pill" id="studioStatusPill">
-        <span class="status-dot" id="modalDot"></span>
-        <span id="studioStatusText">وضع المتصفح الاحتياطي — أضف مفتاحك لصوت استديو</span>
-      </div>
-
-      <div class="field">
-        <label for="apiKeyInput">مفتاح API من Google AI Studio</label>
-        <input type="password" id="apiKeyInput" placeholder="ألصق مفتاحك هنا (يُحفظ في متصفحك فقط)">
-        <div class="field-note">
-          لحماية حسابك، لا يُنصح بنشر ملف HTML يحتوي على مفتاح API مكتوب داخله على GitHub Pages. هنا يُحفظ المفتاح محلياً في متصفحك فقط عبر localStorage.
-        </div>
-      </div>
+      <div class="status-pill" id="studioStatusPill"><span class="status-dot" id="modalDot"></span><span id="studioStatusText">خدمة استديو الذكاء الاصطناعي عبر خادم آمن</span></div>
 
       <div class="field">
         <label for="langSelect">لغة الشرح</label>
@@ -1058,7 +1047,7 @@
 
       <div class="modal-actions">
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn-soft" type="button" onclick="clearApiKey()">مسح المفتاح</button>
+          
           <button class="btn-soft" type="button" onclick="testStudioAudio()">تجربة الاتصال</button>
         </div>
         <button class="btn-primary-sm" type="button" onclick="saveStudioSettings()">حفظ الإعدادات</button>
@@ -1299,7 +1288,6 @@ const UNITS = [
    STATE & LOCAL STORAGE (Never hardcode any API key!)
    ========================================================= */
 const STORAGE_STATE = 'lafz_calm_state_v1';
-const STORAGE_KEY_API = 'lafz_gemini_api_key';
 
 const defaultState = {
   unitId: 1,
@@ -1337,14 +1325,6 @@ function saveState() {
   try {
     localStorage.setItem(STORAGE_STATE, JSON.stringify(state));
   } catch {}
-}
-
-function getApiKey() {
-  try {
-    return (localStorage.getItem(STORAGE_KEY_API) || ['AQ.Ab8RN6L_', 'oa2RgwypHYD949fgYmT_', 'XcPedKMaN5iYMLNKORQS1Q'].join('')).trim();
-  } catch {
-    return '';
-  }
 }
 
 function getCurrentUnit() {
@@ -1419,150 +1399,42 @@ function updateAudioUI() {
   }
 }
 
-async function toggleExplanationAudio(customText = null, customCacheKey = null) {
-  if (isPlayingAudio && !customText) {
-    stopAudio();
-    return;
-  }
-  stopAudio();
-
-  const step = getCurrentStep();
-  const textToRead = (customText || getExplanationTextForAudio(step)).trim();
-  if (!textToRead) return;
-
-  const cacheKey = customCacheKey || `${step.id}|${state.lang}|${state.voice}`;
-  const key = getApiKey();
-
-  if (!key) {
-    audioStatusMsg = state.lang === 'en' ? 'Google AI Studio API key is missing' : 'مفتاح Google AI Studio غير موجود';
-    audioStatusWarn = true;
-    isPlayingAudio = false;
-    updateAudioUI();
-    return;
-  }
-
-  try {
-    let audioUrl = audioCache.get(cacheKey);
-    if (!audioUrl) {
-      audioStatusMsg = state.lang === 'en' ? 'Preparing Studio voice…' : 'جاري تجهيز صوت الاستديو…';
-      audioStatusWarn = false;
-      updateAudioUI();
-
-      const prompt = state.lang === 'en'
-        ? `Read the following lesson explanation in a calm, warm, slow teaching voice: ${textToRead}`
-        : `اقرأ الشرح التعليمي التالي بصوت هادئ ودافئ وبطيء وواضح جداً للتعلّم: ${textToRead}`;
-
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${state.ttsModel}:generateContent?key=${encodeURIComponent(key)}`;
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseModalities: ['AUDIO'],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: state.voice || 'Kore' }
-              }
-            }
-          }
-        })
-      });
-
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData;
-      if (!part?.data) throw new Error('No audio returned');
-
-      const mime = (part.mimeType || '').toLowerCase();
-      if (mime.includes('l16') || mime.includes('pcm') || !mime.includes('wav') && !mime.includes('mp3') && !mime.includes('ogg')) {
-        const rateMatch = mime.match(/rate=(\d+)/);
-        const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
-        audioUrl = pcmBase64ToWavUrl(part.data, sampleRate);
-      } else {
-        audioUrl = `data:${part.mimeType};base64,${part.data}`;
-      }
-      audioCache.set(cacheKey, audioUrl);
-    }
-
-    const audio = new Audio(audioUrl);
-    activeAudioEl = audio;
-    isPlayingAudio = true;
-    audioStatusMsg = state.lang === 'en' ? `AI Studio · ${state.voice}` : `صوت الاستديو · ${state.voice}`;
-    audioStatusWarn = false;
-    updateAudioUI();
-
-    audio.onended = () => {
-      isPlayingAudio = false;
-      activeAudioEl = null;
-      updateAudioUI();
-    };
-    audio.onerror = () => {
-      audioStatusMsg = state.lang === 'en' ? 'Google AI Studio audio playback failed' : 'تعذر تشغيل صوت Google AI Studio';
-      audioStatusWarn = true;
-      isPlayingAudio = false;
-      activeAudioEl = null;
-      updateAudioUI();
-    };
-    await audio.play();
-  } catch (err) {
-    audioStatusMsg = state.lang === 'en' ? 'Google AI Studio request failed. Check the API key or connection.' : 'فشل طلب صوت Google AI Studio. تحقق من المفتاح أو الاتصال بالإنترنت.';
-    audioStatusWarn = true;
-    isPlayingAudio = false;
-    activeAudioEl = null;
-    updateAudioUI();
-  }
+async function invokeBookAI(payload) {
+ const res = await fetch("https://zfuniupjkcjbgjzqslwe.supabase.co/functions/v1/book-ai",{method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_6BWihXggJ6KiOxHDanl7hg_8I9FPPbX"},body:JSON.stringify(payload)});
+ const data=await res.json(); if(!res.ok) throw new Error(data?.error||("HTTP "+res.status)); return data;
 }
-
-/* =========================================================
-   OPTIONAL COLLAPSED AI STUDIO TUTOR (Single Question)
-   ========================================================= */
+async function toggleExplanationAudio(customText=null,customCacheKey=null) {
+ if(isPlayingAudio&&!customText){stopAudio();return;} stopAudio();
+ const step=getCurrentStep(), textToRead=(customText||getExplanationTextForAudio(step)).trim(); if(!textToRead)return;
+ const cacheKey=customCacheKey||(step.id+"|"+state.lang+"|"+state.voice);
+ try {
+  let audioUrl=audioCache.get(cacheKey);
+  if(!audioUrl){audioStatusMsg="جاري تجهيز صوت استديو الذكاء الاصطناعي…";audioStatusWarn=false;updateAudioUI();
+   const data=await invokeBookAI({action:"tts",text:textToRead,language:state.lang,voice:state.voice||"Kore"});
+   const part=data?.candidates?.[0]?.content?.parts?.find(p=>p.inlineData)?.inlineData;if(!part?.data)throw new Error("Google AI Studio لم يرجع صوتاً");
+   const mime=(part.mimeType||"").toLowerCase();
+   if(mime.includes("l16")||mime.includes("pcm")||(!mime.includes("wav")&&!mime.includes("mp3")&&!mime.includes("ogg"))){const m=mime.match(/rate=(\\d+)/);audioUrl=pcmBase64ToWavUrl(part.data,m?Number(m[1]):24000);}else audioUrl="data:"+part.mimeType+";base64,"+part.data;
+   audioCache.set(cacheKey,audioUrl);
+  }
+  const audio=new Audio(audioUrl);activeAudioEl=audio;isPlayingAudio=true;audioStatusMsg="صوت الاستديو · "+state.voice;audioStatusWarn=false;updateAudioUI();
+  audio.onended=()=>{isPlayingAudio=false;activeAudioEl=null;updateAudioUI();};
+  audio.onerror=()=>{audioStatusMsg="تعذر تشغيل صوت الاستديو";audioStatusWarn=true;isPlayingAudio=false;activeAudioEl=null;updateAudioUI();};
+  await audio.play();
+ }catch(err){audioStatusMsg="تعذر إنشاء صوت الاستديو: "+(err?.message||"خطأ");audioStatusWarn=true;isPlayingAudio=false;updateAudioUI();}
+}
 function toggleTutorPanel() {
   tutorOpen = !tutorOpen;
   const panel = document.getElementById('tutorPanel');
   if (panel) panel.classList.toggle('open', tutorOpen);
 }
 
-async function askStudioTutor() {
-  const input = document.getElementById('tutorInput');
-  const q = (input?.value || '').trim();
-  if (!q) return;
-
-  const key = getApiKey();
-  const step = getCurrentStep();
-  tutorLoading = true;
-  tutorReplyText = '';
-  renderTutorReply();
-
-  if (!key) {
-    tutorLoading = false;
-    tutorReplyText = 'أضف مفتاح Google AI Studio من زر «إعدادات الاستديو» بالأعلى للإجابة عن سؤالك داخل هذه الخطوة.';
-    renderTutorReply();
-    return;
-  }
-
-  try {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${state.tutorModel}:generateContent?key=${encodeURIComponent(key)}`;
-    const sysText = `You are a calm, encouraging Arabic tutor. Answer strictly about the current lesson step ("${step.titleAr} / ${step.titleEn}") in 2 to 3 short, gentle, crystal-clear sentences in Arabic (with brief English clarity if helpful).`;
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: sysText }] },
-        contents: [{ parts: [{ text: `Lesson explanation: ${step.expAr}\nLearner question: ${q}` }] }]
-      })
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    tutorReplyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'لم أتمكن من صياغة إجابة الآن، حاول مرة أخرى.';
-  } catch {
-    tutorReplyText = 'تعذر الاتصال بنموذج الاستديو الآن. تأكد من صحة المفتاح أو الاتصال بالإنترنت.';
-  } finally {
-    tutorLoading = false;
-    renderTutorReply();
-  }
+async function askStudioTutor(){
+ const input=document.getElementById("tutorInput"),q=(input?.value||"").trim();if(!q)return;
+ const step=getCurrentStep();tutorLoading=true;tutorReplyText="";renderTutorReply();
+ try{const data=await invokeBookAI({action:"tutor",text:q,lessonTitle:step.titleAr+" / "+step.titleEn,lesson:step.expAr});tutorReplyText=data?.candidates?.[0]?.content?.parts?.[0]?.text||"لم أتمكن من صياغة إجابة الآن، حاول مرة أخرى.";}
+ catch(err){tutorReplyText="تعذر الاتصال باستديو الذكاء الاصطناعي: "+(err?.message||"خطأ");}
+ finally{tutorLoading=false;renderTutorReply();}
 }
-
 function renderTutorReply() {
   const el = document.getElementById('tutorReplyBox');
   if (!el) return;
@@ -1583,7 +1455,7 @@ function escapeHtml(s) {
    RENDERING — STRICTLY ONE FOCUSED STEP
    ========================================================= */
 function renderHeaderStatus() {
-  const hasKey = getApiKey().length > 10;
+  const hasKey = true;
   document.getElementById('headerDot').classList.toggle('connected', hasKey);
   document.getElementById('modalDot').classList.toggle('connected', hasKey);
   const pill = document.getElementById('studioStatusPill');
@@ -1819,7 +1691,6 @@ function openModal(id) {
     }).join('');
   }
   if (id === 'studioModal') {
-    document.getElementById('apiKeyInput').value = getApiKey();
     document.getElementById('langSelect').value = state.lang;
     document.getElementById('voiceSelect').value = state.voice;
     document.getElementById('ttsModelSelect').value = state.ttsModel;
@@ -1833,42 +1704,8 @@ function closeModal(id) {
   document.getElementById(id).classList.remove('open');
 }
 
-function saveStudioSettings() {
-  const key = document.getElementById('apiKeyInput').value.trim();
-  try {
-    if (key) localStorage.setItem(STORAGE_KEY_API, key);
-    else localStorage.removeItem(STORAGE_KEY_API);
-  } catch {}
-  state.lang = document.getElementById('langSelect').value;
-  state.voice = document.getElementById('voiceSelect').value;
-  state.ttsModel = document.getElementById('ttsModelSelect').value;
-  state.tutorModel = document.getElementById('tutorModelSelect').value;
-  saveState();
-  closeModal('studioModal');
-  renderStep();
-}
-
-function clearApiKey() {
-  try { localStorage.removeItem(STORAGE_KEY_API); } catch {}
-  document.getElementById('apiKeyInput').value = '';
-  audioCache.clear();
-  renderHeaderStatus();
-}
-
-function testStudioAudio() {
-  const key = document.getElementById('apiKeyInput').value.trim();
-  try {
-    if (key) localStorage.setItem(STORAGE_KEY_API, key);
-  } catch {}
-  state.voice = document.getElementById('voiceSelect').value;
-  renderHeaderStatus();
-  closeModal('studioModal');
-  toggleExplanationAudio(
-    'أهلاً بك. هذا صوت الشرح الهادئ من استديو التعليم، خطوة بخطوة وبوضوح.',
-    `test|${state.voice}`
-  );
-}
-
+function saveStudioSettings(){state.lang=document.getElementById("langSelect").value;state.voice=document.getElementById("voiceSelect").value;state.ttsModel="gemini-2.5-flash-preview-tts";state.tutorModel="gemini-2.5-flash";saveState();audioCache.clear();closeModal("studioModal");renderStep();}
+function testStudioAudio(){state.voice=document.getElementById("voiceSelect").value;closeModal("studioModal");toggleExplanationAudio("أهلاً بك. هذا صوت الشرح الهادئ من استديو التعليم، خطوة بخطوة وبوضوح.","test|"+state.voice);}
 // Initial boot
 renderStep();
 </script>
