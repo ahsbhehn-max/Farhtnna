@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learn Arabic From Zero — تعلّم العربية من الصفر</title>
+<meta name="description" content="A serene, step-by-step interactive Arabic learning book powered safely by Google AI Studio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F4F8F5;
+    --bg-glow: #E8F2EB;
+    --surface: #FFFFFF;
+    --surface-tint: #EFF6F1;
+    --surface-tint-strong: #E6F1E9;
+    --border: #DCE8DF;
+    --border-soft: #E8F0EA;
+    --accent: #4B8366;
+    --accent-hover: #3E6F56;
+    --accent-soft: rgba(75, 131, 102, 0.12);
+    --text: #1F3127;
+    --text-muted: #5A7063;
+    --text-light: #7D9185;
+    --success: #3E7B5B;
+    --success-bg: #E7F4EC;
+    --warn: #8B6A3A;
+    --warn-bg: #FBF5E9;
+    --error: #9B4A4A;
+    --error-bg: #FBF0F0;
+    --radius-card: 24px;
+    --radius-md: 16px;
+    --radius-sm: 12px;
+    --shadow-card: 0 18px 46px rgba(31, 49, 39, 0.055), 0 2px 10px rgba(31, 49, 39, 0.025);
+    --shadow-modal: 0 24px 64px rgba(31, 49, 39, 0.14);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    min-height: 100%;
+  }
+
+  body {
+    font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    background-image: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, transparent 58%);
+    color: var(--text);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+  }
+
+  .ar-glyph {
+    font-family: 'Noto Naskh Arabic', 'Cairo', serif;
+    direction: rtl;
+    unicode-bidi: isolate;
+  }
+
+  .en-text {
+    font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  /* =========================
+     Minimal Top Header (3 items)
+     ========================= */
+  .topbar {
+    width: 100%;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 20px 20px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    background: var(--surface-tint-strong);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .nav-pill:hover {
+    background: var(--surface-tint);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #B9C8BE;
+    flex-shrink: 0;
+  }
+
+  .status-dot.connected {
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  /* =========================
+     Main Centered Learning Column
+     ========================= */
+  .main-stage {
+    flex: 1;
+    width: 100%;
+    max-width: 660px;
+    margin: 0 auto;
+    padding: 18px 18px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Quiet Progress Header */
+  .progress-wrap {
+    margin-bottom: 16px;
+    padding: 0 4px;
+  }
+
+  .progress-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--surface-tint-strong);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Single Step Card */
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: clamp(24px, 5vw, 40px);
+    box-shadow: var(--shadow-card);
+    animation: gentleIn 0.32s ease both;
+  }
+
+  @keyframes gentleIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-kicker {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .step-title {
+    font-size: clamp(1.25rem, 3vw, 1.55rem);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.4;
+    margin-bottom: 24px;
+  }
+
+  /* Visual Focal Point Area */
+  .focal-box {
+    background: var(--surface-tint);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    min-height: 196px;
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .big-letter {
+    font-family: 'Noto Naskh Arabic', serif;
+    font-size: clamp(5rem, 15vw, 7rem);
+    line-height: 1.35;
+    font-weight: 700;
+    color: var(--text);
+    padding: 0 12px;
+    user-select: none;
+  }
+
+  .big-letter.accent-mark {
+    color: var(--text);
+    position: relative;
+  }
+
+  .focal-caption {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* RTL Arrow Visual */
+  .rtl-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    width: 100%;
+    max-width: 360px;
+    direction: rtl;
+  }
+
+  .rtl-pill {
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .rtl-line {
+    flex: 1;
+    height: 2px;
+    background: var(--accent);
+    position: relative;
+    border-radius: 999px;
+  }
+
+  .rtl-line::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-left: 2px solid var(--accent);
+    border-bottom: 2px solid var(--accent);
+    transform: translateY(-50%) rotate(45deg);
+    animation: gentleArrow 2s ease-in-out infinite;
+  }
+
+  @keyframes gentleArrow {
+    0%, 100% { transform: translate(0, -50%) rotate(45deg); }
+    50% { transform: translate(-6px, -50%) rotate(45deg); }
+  }
+
+  /* Number Tiles Row */
+  .numbers-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    direction: rtl;
+  }
+
+  .num-tile {
+    width: 86px;
+    height: 98px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .num-tile .ar-num {
+    font-family: 'Noto Naskh Arabic', serif;
+    font-size: 2.8rem;
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .num-tile .en-num {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    font-weight: 600;
+  }
+
+  /* Segmented Control (Unit 2 shapes) */
+  .seg-control {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px;
+  }
+
+  .seg-btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: all 0.2s ease;
+  }
+
+  .seg-btn.active {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+
+  /* Join Letters Animation (Unit 2 Step 3) */
+  .join-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 112px;
+    direction: rtl;
+    transition: gap 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .join-stage.joined {
+    gap: 0;
+  }
+
+  .join-char {
+    font-family: 'Noto Naskh Arabic', serif;
+    font-size: clamp(4.2rem, 12vw, 5.6rem);
+    line-height: 1.3;
+    font-weight: 700;
+    color: var(--text);
+    transition: transform 0.45s ease;
+  }
+
+  .join-plus {
+    font-size: 1.4rem;
+    color: var(--accent);
+    font-weight: 700;
+    transition: opacity 0.25s ease, width 0.35s ease;
+  }
+
+  .join-stage.joined .join-plus {
+    opacity: 0;
+    width: 0;
+    overflow: hidden;
+  }
+
+  .soft-action-btn {
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .soft-action-btn:hover {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+
+  /* Quiz Options */
+  .quiz-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .quiz-opt {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 12px;
+    font-family: 'Noto Naskh Arabic', 'Cairo', serif;
+    font-size: 1.9rem;
+    line-height: 1.4;
+    font-weight: 700;
+    color: var(--text);
+    transition: all 0.2s ease;
+  }
+
+  .quiz-opt:hover {
+    border-color: var(--accent);
+    background: var(--surface-tint-strong);
+  }
+
+  .quiz-opt.correct {
+    border-color: var(--success);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .quiz-opt.wrong {
+    border-color: var(--error);
+    background: var(--error-bg);
+    color: var(--error);
+  }
+
+  .quiz-feedback {
+    font-size: 0.9rem;
+    font-weight: 600;
+    min-height: 24px;
+    color: var(--success);
+  }
+
+  .quiz-feedback.err {
+    color: var(--error);
+  }
+
+  /* Explanation Box + Exclusive Audio Button */
+  .explanation-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+  }
+
+  .exp-text {
+    font-size: 1rem;
+    line-height: 1.85;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+
+  .exp-en {
+    display: block;
+    margin-top: 6px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+    direction: ltr;
+    text-align: left;
+  }
+
+  html[dir="ltr"] .exp-en {
+    text-align: left;
+  }
+
+  .exp-audio-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .audio-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: var(--surface-tint-strong);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 0.88rem;
+    font-weight: 700;
+    transition: all 0.2s ease;
+  }
+
+  .audio-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .audio-btn.playing {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .audio-status {
+    font-size: 0.78rem;
+    color: var(--text-light);
+    font-weight: 500;
+  }
+
+  .audio-status.warn {
+    color: var(--warn);
+  }
+
+  /* Collapsed AI Studio Tutor */
+  .tutor-wrap {
+    margin-top: 14px;
+    text-align: center;
+  }
+
+  .tutor-toggle {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 999px;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .tutor-toggle:hover {
+    color: var(--accent);
+    background: var(--surface-tint);
+  }
+
+  .tutor-panel {
+    display: none;
+    margin-top: 10px;
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-tint);
+    border: 1px solid var(--border);
+    text-align: start;
+  }
+
+  .tutor-panel.open {
+    display: block;
+    animation: gentleIn 0.22s ease both;
+  }
+
+  .tutor-input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .tutor-input-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.88rem;
+    outline: none;
+  }
+
+  .tutor-input-row input:focus {
+    border-color: var(--accent);
+  }
+
+  .tutor-send {
+    padding: 9px 16px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 0.84rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .tutor-send:hover {
+    background: var(--accent-hover);
+  }
+
+  .tutor-reply {
+    margin-top: 10px;
+    font-size: 0.88rem;
+    line-height: 1.75;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  /* Bottom Navigation (Previous / Next only) */
+  .step-nav {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .nav-btn {
+    padding: 12px 26px;
+    border-radius: 999px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    min-width: 126px;
+  }
+
+  .nav-btn.prev {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .nav-btn.prev:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .nav-btn.next {
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px rgba(75, 131, 102, 0.22);
+  }
+
+  .nav-btn.next:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* =========================
+     Calm Modals (Roadmap & AI Studio Settings)
+     ========================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(31, 49, 39, 0.28);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+    animation: fadeIn 0.2s ease both;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-card {
+    width: min(520px, 100%);
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: var(--shadow-modal);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .modal-head h2 {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .icon-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--surface-tint);
+    color: var(--text-muted);
+    font-size: 1rem;
+    display: grid;
+    place-items: center;
+  }
+
+  .icon-close:hover {
+    background: var(--surface-tint-strong);
+    color: var(--text);
+  }
+
+  /* Roadmap List */
+  .roadmap-list {
+    display: grid;
+    gap: 8px;
+  }
+
+  .roadmap-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border-soft);
+    background: var(--surface);
+    text-align: start;
+    transition: all 0.18s ease;
+  }
+
+  .roadmap-item.active-unit {
+    cursor: pointer;
+    border-color: var(--border);
+  }
+
+  .roadmap-item.active-unit:hover {
+    background: var(--surface-tint);
+    border-color: var(--accent);
+  }
+
+  .roadmap-item.current {
+    background: var(--surface-tint-strong);
+    border-color: var(--accent);
+  }
+
+  .roadmap-item.upcoming {
+    opacity: 0.62;
+    cursor: default;
+  }
+
+  .rm-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .rm-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .rm-badge {
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-tint);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .roadmap-item.upcoming .rm-badge {
+    background: #F1F5F2;
+    color: var(--text-light);
+  }
+
+  /* Settings Fields */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: var(--surface-tint);
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .status-pill.ok {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .field {
+    margin-bottom: 14px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .field input[type="password"],
+  .field input[type="text"],
+  .field select {
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 0.9rem;
+    outline: none;
+  }
+
+  .field input:focus,
+  .field select:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .field-note {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+    background: var(--warn-bg);
+    border: 1px solid #EFE2C6;
+    border-radius: 10px;
+    padding: 8px 11px;
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .btn-soft {
+    padding: 9px 15px;
+    border-radius: 999px;
+    background: var(--surface-tint);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .btn-soft:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-primary-sm {
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+
+  .btn-primary-sm:hover {
+    background: var(--accent-hover);
+  }
+
+  @media (max-width: 540px) {
+    .topbar {
+      padding: 14px 14px 8px;
+    }
+    .brand-title {
+      font-size: 0.86rem;
+    }
+    .nav-pill {
+      padding: 7px 11px;
+      font-size: 0.78rem;
+    }
+    .nav-btn {
+      padding: 11px 20px;
+      min-width: 108px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Minimal Top Header: Strictly 3 items -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 7v14"></path>
+          <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path>
+        </svg>
+      </div>
+      <span class="brand-title">Learn Arabic From Zero</span>
+    </div>
+
+    <div class="header-actions">
+      <button class="nav-pill" type="button" onclick="openModal('roadmapModal')" id="roadmapBtn">
+        <span>خريطة المنهج</span>
+      </button>
+      <button class="nav-pill" type="button" onclick="openModal('studioModal')" id="studioBtn">
+        <span class="status-dot" id="headerDot"></span>
+        <span>إعدادات الاستديو</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Single-Card Stage -->
+  <main class="main-stage">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="progressLabel">الوحدة 1 · الخطوة 1 من 6</span>
+        <span id="unitShortName">الأساسيات والحروف الأولى</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <article class="step-card" id="stepCard">
+      <!-- Rendered dynamically by JS -->
+    </article>
+
+    <nav class="step-nav" aria-label="التنقل بين الخطوات">
+      <button class="nav-btn prev" type="button" id="prevBtn" onclick="prevStep()">السابق</button>
+      <button class="nav-btn next" type="button" id="nextBtn" onclick="nextStep()">التالي</button>
+    </nav>
+  </main>
+
+  <!-- Roadmap Modal (20 Units) -->
+  <div class="modal-backdrop" id="roadmapModal" onclick="if(event.target===this)closeModal('roadmapModal')">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="roadmapTitle">
+      <div class="modal-head">
+        <h2 id="roadmapTitle">خريطة المنهج · 20 وحدة</h2>
+        <button class="icon-close" type="button" onclick="closeModal('roadmapModal')" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="roadmap-list" id="roadmapList"></div>
+    </div>
+  </div>
+
+  <!-- Google AI Studio Settings Modal -->
+  <div class="modal-backdrop" id="studioModal" onclick="if(event.target===this)closeModal('studioModal')">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="studioTitle">
+      <div class="modal-head">
+        <h2 id="studioTitle">إعدادات Google AI Studio</h2>
+        <button class="icon-close" type="button" onclick="closeModal('studioModal')" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div class="status-pill" id="studioStatusPill">
+        <span class="status-dot" id="modalDot"></span>
+        <span id="studioStatusText">وضع المتصفح الاحتياطي — أضف مفتاحك لصوت استديو</span>
+      </div>
+
+      <div class="field">
+        <label for="apiKeyInput">مفتاح API من Google AI Studio</label>
+        <input type="password" id="apiKeyInput" placeholder="ألصق مفتاحك هنا (يُحفظ في متصفحك فقط)">
+        <div class="field-note">
+          لحماية حسابك، لا يُنصح بنشر ملف HTML يحتوي على مفتاح API مكتوب داخله على GitHub Pages. هنا يُحفظ المفتاح محلياً في متصفحك فقط عبر localStorage.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="langSelect">لغة الشرح</label>
+        <select id="langSelect">
+          <option value="both">عربي مع توضيح إنجليزي خفيف</option>
+          <option value="ar">العربية فقط</option>
+          <option value="en">English only</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="voiceSelect">صوت الشرح (Gemini TTS)</label>
+        <select id="voiceSelect">
+          <option value="Kore">Kore — هادئ وواضح للتعليم</option>
+          <option value="Aoede">Aoede — دافئ وناعم</option>
+          <option value="Zephyr">Zephyr — لطيف ومشرق</option>
+          <option value="Puck">Puck — متوازن وحيوي</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="ttsModelSelect">نموذج الصوت (TTS)</label>
+        <select id="ttsModelSelect">
+          <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="tutorModelSelect">نموذج المعلّم النصي (للسؤال داخل الخطوة)</label>
+        <select id="tutorModelSelect">
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-soft" type="button" onclick="clearApiKey()">مسح المفتاح</button>
+          <button class="btn-soft" type="button" onclick="testStudioAudio()">تجربة الاتصال</button>
+        </div>
+        <button class="btn-primary-sm" type="button" onclick="saveStudioSettings()">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* =========================================================
+   CURRICULUM DATA (Units 1–3 Active, Units 4–20 Upcoming)
+   ========================================================= */
+const UNITS = [
+  {
+    id: 1,
+    titleAr: 'الأساسيات والحروف الأولى',
+    titleEn: 'Foundations & First Letters',
+    active: true,
+    steps: [
+      {
+        id: 'u1s1',
+        titleAr: 'اتجاه القراءة من اليمين إلى اليسار',
+        titleEn: 'Reading Right to Left',
+        focalType: 'rtl',
+        captionAr: 'نبدأ دائماً من اليمين ونتجه نحو اليسار',
+        expAr: 'في اللغة العربية نقرأ ونكتب من اليمين إلى اليسار. خذ وقتك في ملاحظة هذا الاتجاه، فهو الخطوة الهادئة الأولى التي تجعل كل الحروف واضحة وسهلة.',
+        expEn: 'In Arabic, we read and write from right to left. Take a calm moment to notice this flow — it makes every letter feel natural.'
+      },
+      {
+        id: 'u1s2',
+        titleAr: 'حرف الألف: أ',
+        titleEn: 'The Letter Alif',
+        focalType: 'letter',
+        glyph: 'أ',
+        captionAr: 'مستقيم مثل العمود — صوته خفيف وواضح',
+        expAr: 'هذا هو حرف الألف، أول حروف العربية. شكله مستقيم يشبه العمود البسيط، ونلفظه هنا كهمزة مفتوحة خفيفة: أَ.',
+        expEn: 'This is Alif, the first Arabic letter. It stands straight like a gentle pillar and carries a soft opening sound.'
+      },
+      {
+        id: 'u1s3',
+        titleAr: 'حرف الباء: ب',
+        titleEn: 'The Letter Baa',
+        focalType: 'letter',
+        glyph: 'ب',
+        captionAr: 'يشبه القارب وتحته نقطة واحدة',
+        expAr: 'حرف الباء يشبه قارباً صغيراً وتحته نقطة واحدة. تذكّر مكانه دائماً: النقطة في الأسفل، وصوته مثل حرف B في الإنجليزية.',
+        expEn: 'Baa looks like a small boat with one dot underneath. Remember its dot at the bottom — it sounds like "b" in book.'
+      },
+      {
+        id: 'u1s4',
+        titleAr: 'حرف التاء: ت',
+        titleEn: 'The Letter Taa',
+        focalType: 'letter',
+        glyph: 'ت',
+        captionAr: 'نفس القارب لكن فوقه نقطتان',
+        expAr: 'حرف التاء يحمل نفس شكل الباء تماماً، لكن النقطتين تجلسان في الأعلى. وصوته واضح ولطيف مثل حرف T في الإنجليزية.',
+        expEn: 'Taa shares the exact same boat shape as Baa, but with two dots sitting above. It sounds like a crisp "t" in tea.'
+      },
+      {
+        id: 'u1s5',
+        titleAr: 'الأرقام الأولى: ١ ، ٢ ، ٣',
+        titleEn: 'First Numbers: 1, 2, 3',
+        focalType: 'numbers',
+        items: [
+          { ar: '١', en: '1' },
+          { ar: '٢', en: '2' },
+          { ar: '٣', en: '3' }
+        ],
+        captionAr: 'نقرأها بهدوء من اليمين إلى اليسار',
+        expAr: 'هذه هي الأرقام العربية الأولى: واحد، اثنان، ثلاثة. لاحظ بساطة خطوطها وقربها من الأشكال التي نعرفها.',
+        expEn: 'Here are the first three Arabic numbers: one (١), two (٢), and three (٣). Notice how clean and balanced their shapes are.'
+      },
+      {
+        id: 'u1s6',
+        titleAr: 'تمرين خفيف',
+        titleEn: 'Gentle Check',
+        focalType: 'quiz',
+        questionAr: 'أي حرف يشبه القارب وتحته نقطة واحدة؟',
+        options: ['أ', 'ب', 'ت'],
+        answerIndex: 1,
+        expAr: 'اختر الحرف الذي تعلّمت أن نقطته في الأسفل. لا بأس بالخطأ، فنحن نتعلّم خطوة بخطوة وبهدوء.',
+        expEn: 'Choose the letter whose single dot sits underneath the boat shape. Take your time.'
+      }
+    ]
+  },
+  {
+    id: 2,
+    titleAr: 'أشكال الحروف واتصالها',
+    titleEn: 'Letter Shapes & Connections',
+    active: true,
+    steps: [
+      {
+        id: 'u2s1',
+        titleAr: 'لماذا تتصل الحروف؟',
+        titleEn: 'Why Do Letters Connect?',
+        focalType: 'connectConcept',
+        captionAr: 'تمد الحروف أيديها لبعضها لتكوّن كلمة متصلة',
+        expAr: 'في العربية تحب معظم الحروف أن تتصل ببعضها في الكلمة الواحدة. لهذا يتغير شكل طرف الحرف قليلاً حسب مكانه.',
+        expEn: 'In Arabic, most letters hold hands inside a word. Because of this, a letter adjusts its edges softly based on its position.'
+      },
+      {
+        id: 'u2s2',
+        titleAr: 'أشكال حرف الباء',
+        titleEn: 'Forms of Baa',
+        focalType: 'shapes',
+        forms: [
+          { label: 'منفصل', glyph: 'ب', note: 'عندما يقف الحرف وحده' },
+          { label: 'أول الكلمة', glyph: 'بـ', note: 'يمد يده لليسار ليتصل بما بعده' },
+          { label: 'وسط الكلمة', glyph: 'ـبـ', note: 'يتصل من اليمين واليسار معاً' },
+          { label: 'آخر الكلمة', glyph: 'ـب', note: 'يتصل بما قبله ويغلق شكله' }
+        ],
+        expAr: 'اضغط على كل موضع لتشاهد بهدوء كيف يتغير شكل حرف الباء. النقطة تبقى في الأسفل دائماً لتميّزه بسهولة.',
+        expEn: 'Tap each position to watch Baa adapt gently. Its single dot underneath never changes.'
+      },
+      {
+        id: 'u2s3',
+        titleAr: 'وصل الحروف: بـ + ت',
+        titleEn: 'Joining Letters: Baa + Taa',
+        focalType: 'join',
+        leftGlyph: 'ت',
+        rightGlyph: 'بـ',
+        joinedGlyph: 'بت',
+        expAr: 'جرّب الضغط على الزر بالأسفل لترى كيف تمتد يد الباء وتتصل بالتاء لتصنعا مقطعاً واحداً سلساً.',
+        expEn: 'Tap the soft button below to slide Baa and Taa together into one smooth connected form.'
+      },
+      {
+        id: 'u2s4',
+        titleAr: 'حروف لا تتصل مما بعدها: حرف الألف أ',
+        titleEn: 'Non-Connecting Letter: Alif',
+        focalType: 'letter',
+        glyph: 'ـأ  أ',
+        captionAr: 'يتصل من اليمين فقط ولا يمد يده لليسار',
+        expAr: 'حرف الألف لطيف لكنه يفضّل أن يترك مسافة بعده. يمكن أن يتصل بالحرف الذي قبله من اليمين، لكنه لا يتصل أبداً بالحرف الذي بعده من اليسار.',
+        expEn: 'Alif connects happily to the letter on its right, but never reaches out to the letter on its left.'
+      },
+      {
+        id: 'u2s5',
+        titleAr: 'تمرين خفيف',
+        titleEn: 'Gentle Check',
+        focalType: 'quiz',
+        questionAr: 'أي شكل لحرف الباء يأتي في وسط الكلمة؟',
+        options: ['بـ', 'ـبـ', 'ـب'],
+        answerIndex: 1,
+        expAr: 'ابحث عن الشكل الذي يمد يده من الجهتين: من اليمين ومن اليسار.',
+        expEn: 'Pick the form that extends a gentle connecting line on both sides.'
+      }
+    ]
+  },
+  {
+    id: 3,
+    titleAr: 'الحركات والتشكيل',
+    titleEn: 'Short Vowels & Harakat',
+    active: true,
+    steps: [
+      {
+        id: 'u3s1',
+        titleAr: 'ما هي الحركات القصيرة؟',
+        titleEn: 'What Are Short Vowels?',
+        focalType: 'letter',
+        glyph: 'بَ  بِ  بُ',
+        captionAr: 'علامات صغيرة فوق الحرف أو تحته تغيّر صوته',
+        expAr: 'الحركات هي علامات صغيرة وخفيفة توضع فوق الحرف أو تحته لتساعدنا على نطقه بدقة. سنتعرّف الآن على كل حركة بمفردها وبهدوء.',
+        expEn: 'Harakat are tiny vowel marks placed above or below a letter to guide its exact sound.'
+      },
+      {
+        id: 'u3s2',
+        titleAr: 'الفتحة: بَ',
+        titleEn: 'Fatha (a)',
+        focalType: 'letter',
+        glyph: 'بَ',
+        captionAr: 'شرطة قصيرة فوق الحرف — صوتها "أَ" خفيفة',
+        expAr: 'الفتحة شرطة مائلة صغيرة تجلس فوق الحرف. عندما تراها فوق الباء نفتح فمنا قليلاً ونقول: بَ.',
+        expEn: 'Fatha is a small slanted line above the letter. It gives a gentle short "a" sound: ba.'
+      },
+      {
+        id: 'u3s3',
+        titleAr: 'الكسرة: بِ',
+        titleEn: 'Kasra (i)',
+        focalType: 'letter',
+        glyph: 'بِ',
+        captionAr: 'شرطة قصيرة تحت الحرف — صوتها "إِ" خفيفة',
+        expAr: 'الكسرة تشبه الفتحة لكنها توضع تحت الحرف. عندما تراها تحت الباء ننزل الصوت قليلاً ونقول: بِ.',
+        expEn: 'Kasra looks like Fatha but sits underneath the letter. It gives a soft short "i" sound: bi.'
+      },
+      {
+        id: 'u3s4',
+        titleAr: 'الضمة: بُ',
+        titleEn: 'Damma (u)',
+        focalType: 'letter',
+        glyph: 'بُ',
+        captionAr: 'واو صغيرة فوق الحرف — صوتها "أُ" خفيفة',
+        expAr: 'الضمة تشبه واواً صغيرة فوق الحرف. عندما تراها نضم الشفتين بلطف ونقول: بُ.',
+        expEn: 'Damma looks like a tiny loop above the letter. Round your lips softly to say: bu.'
+      },
+      {
+        id: 'u3s5',
+        titleAr: 'السكون: بْ',
+        titleEn: 'Sukoon (Quiet Pause)',
+        focalType: 'letter',
+        glyph: 'بْ',
+        captionAr: 'دائرة صغيرة تعني سكوناً ووقفة هادئة',
+        expAr: 'السكون دائرة صغيرة فوق الحرف تعني أنه لا توجد حركة. ننطق الحرف بهدوء ثم نتوقف عنده للحظة لطيفة.',
+        expEn: 'Sukoon is a tiny circle meaning there is no vowel — just a calm, quiet stop on the consonant.'
+      },
+      {
+        id: 'u3s6',
+        titleAr: 'تمرين خفيف',
+        titleEn: 'Gentle Check',
+        focalType: 'quiz',
+        questionAr: 'أي حرف يحمل حركة الكسرة؟',
+        options: ['بَ', 'بِ', 'بُ'],
+        answerIndex: 1,
+        expAr: 'تذكّر أن الكسرة هي العلامة الصغيرة التي تجلس تحت الحرف.',
+        expEn: 'Remember that Kasra is the small mark resting underneath the letter.'
+      }
+    ]
+  },
+  // Upcoming Units 4–20
+  { id: 4, titleAr: 'حروف المد الطويلة', titleEn: 'Long Vowels', active: false },
+  { id: 5, titleAr: 'التنوين', titleEn: 'Tanween', active: false },
+  { id: 6, titleAr: 'الشدّة', titleEn: 'Shadda', active: false },
+  { id: 7, titleAr: 'اللام الشمسية والقمرية', titleEn: 'Sun & Moon Letters', active: false },
+  { id: 8, titleAr: 'الضمائر', titleEn: 'Pronouns', active: false },
+  { id: 9, titleAr: 'الجملة الاسمية', titleEn: 'Nominal Sentences', active: false },
+  { id: 10, titleAr: 'الأفعال الأساسية', titleEn: 'Basic Verbs', active: false },
+  { id: 11, titleAr: 'الفعل المضارع', titleEn: 'Present Tense', active: false },
+  { id: 12, titleAr: 'الفعل الماضي', titleEn: 'Past Tense', active: false },
+  { id: 13, titleAr: 'حروف الجر', titleEn: 'Prepositions', active: false },
+  { id: 14, titleAr: 'الاستفهام والأسئلة', titleEn: 'Questions', active: false },
+  { id: 15, titleAr: 'الأرقام والوقت', titleEn: 'Numbers & Time', active: false },
+  { id: 16, titleAr: 'عبارات الحياة اليومية', titleEn: 'Everyday Phrases', active: false },
+  { id: 17, titleAr: 'النفي والصفات', titleEn: 'Negation & Adjectives', active: false },
+  { id: 18, titleAr: 'قصص قراءة قصيرة', titleEn: 'Reading Stories', active: false },
+  { id: 19, titleAr: 'تدريبات الكتابة والجمع', titleEn: 'Writing Practice & Plurals', active: false },
+  { id: 20, titleAr: 'الروابط وقواعد الإعراب', titleEn: 'Connectors & Grammar / I’rab', active: false }
+];
+
+/* =========================================================
+   STATE & LOCAL STORAGE (Never hardcode any API key!)
+   ========================================================= */
+const STORAGE_STATE = 'lafz_calm_state_v1';
+const STORAGE_KEY_API = 'lafz_gemini_api_key';
+
+const defaultState = {
+  unitId: 1,
+  stepIdx: 0,
+  lang: 'both',           // 'both' | 'ar' | 'en'
+  voice: 'Kore',
+  ttsModel: 'gemini-2.5-flash-preview-tts',
+  tutorModel: 'gemini-2.5-flash'
+};
+
+let state = loadState();
+let shapeIdx = 0;
+let isJoined = false;
+let quizPicked = null;
+let tutorOpen = false;
+let tutorReplyText = '';
+let tutorLoading = false;
+
+const audioCache = new Map();
+let activeAudioEl = null;
+let isPlayingAudio = false;
+let audioStatusMsg = '';
+let audioStatusWarn = false;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_STATE);
+    return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+  } catch {
+    return { ...defaultState };
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_STATE, JSON.stringify(state));
+  } catch {}
+}
+
+function getApiKey() {
+  try {
+    return (localStorage.getItem(STORAGE_KEY_API) || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+function getCurrentUnit() {
+  return UNITS.find(u => u.id === state.unitId) || UNITS[0];
+}
+
+function getCurrentStep() {
+  const unit = getCurrentUnit();
+  return unit.steps[state.stepIdx] || unit.steps[0];
+}
+
+function getExplanationTextForAudio(step) {
+  return state.lang === 'en' ? step.expEn : step.expAr;
+}
+
+/* =========================================================
+   AUDIO ENGINE — EXCLUSIVELY FOR THE EXPLANATION BOX
+   ========================================================= */
+function pcmBase64ToWavUrl(base64, sampleRate = 24000) {
+  const binary = atob(base64);
+  const pcmLen = binary.length;
+  const buffer = new ArrayBuffer(44 + pcmLen);
+  const view = new DataView(buffer);
+
+  const writeStr = (offset, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  };
+
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + pcmLen, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);           // Subchunk1Size (PCM)
+  view.setUint16(20, 1, true);            // AudioFormat (PCM)
+  view.setUint16(22, 1, true);            // NumChannels (mono)
+  view.setUint32(24, sampleRate, true);   // SampleRate
+  view.setUint32(28, sampleRate * 2, true); // ByteRate
+  view.setUint16(32, 2, true);            // BlockAlign
+  view.setUint16(34, 16, true);           // BitsPerSample
+  writeStr(36, 'data');
+  view.setUint32(40, pcmLen, true);
+
+  const bytes = new Uint8Array(buffer, 44);
+  for (let i = 0; i < pcmLen; i++) bytes[i] = binary.charCodeAt(i);
+  return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+}
+
+function stopAudio() {
+  if (activeAudioEl) {
+    try { activeAudioEl.pause(); activeAudioEl.currentTime = 0; } catch {}
+    activeAudioEl = null;
+  }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  isPlayingAudio = false;
+  updateAudioUI();
+}
+
+function updateAudioUI() {
+  const btn = document.getElementById('expAudioBtn');
+  const st = document.getElementById('expAudioStatus');
+  if (btn) {
+    btn.classList.toggle('playing', isPlayingAudio);
+    const label = state.lang === 'en'
+      ? (isPlayingAudio ? 'Pause' : 'Listen to Explanation')
+      : (isPlayingAudio ? 'إيقاف مؤقت' : 'استمع للشرح');
+    btn.innerHTML = isPlayingAudio
+      ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><span>${label}</span>`
+      : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg><span>${label}</span>`;
+  }
+  if (st) {
+    st.textContent = audioStatusMsg;
+    st.className = 'audio-status' + (audioStatusWarn ? ' warn' : '');
+  }
+}
+
+async function toggleExplanationAudio(customText = null, customCacheKey = null) {
+  if (isPlayingAudio && !customText) {
+    stopAudio();
+    return;
+  }
+  stopAudio();
+
+  const step = getCurrentStep();
+  const textToRead = (customText || getExplanationTextForAudio(step)).trim();
+  if (!textToRead) return;
+
+  const cacheKey = customCacheKey || `${step.id}|${state.lang}|${state.voice}`;
+  const key = getApiKey();
+
+  if (!key) {
+    audioStatusMsg = state.lang === 'en' ? 'Using browser voice' : 'صوت المتصفح الهادئ';
+    audioStatusWarn = false;
+    playBrowserFallback(textToRead);
+    return;
+  }
+
+  try {
+    let audioUrl = audioCache.get(cacheKey);
+    if (!audioUrl) {
+      audioStatusMsg = state.lang === 'en' ? 'Preparing Studio voice…' : 'جاري تجهيز صوت الاستديو…';
+      audioStatusWarn = false;
+      updateAudioUI();
+
+      const prompt = state.lang === 'en'
+        ? `Read the following lesson explanation in a calm, warm, slow teaching voice: ${textToRead}`
+        : `اقرأ الشرح التعليمي التالي بصوت هادئ ودافئ وبطيء وواضح جداً للتعلّم: ${textToRead}`;
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${state.ttsModel}:generateContent?key=${encodeURIComponent(key)}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: state.voice || 'Kore' }
+              }
+            }
+          }
+        })
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData;
+      if (!part?.data) throw new Error('No audio returned');
+
+      const mime = (part.mimeType || '').toLowerCase();
+      if (mime.includes('l16') || mime.includes('pcm') || !mime.includes('wav') && !mime.includes('mp3') && !mime.includes('ogg')) {
+        const rateMatch = mime.match(/rate=(\d+)/);
+        const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+        audioUrl = pcmBase64ToWavUrl(part.data, sampleRate);
+      } else {
+        audioUrl = `data:${part.mimeType};base64,${part.data}`;
+      }
+      audioCache.set(cacheKey, audioUrl);
+    }
+
+    const audio = new Audio(audioUrl);
+    activeAudioEl = audio;
+    isPlayingAudio = true;
+    audioStatusMsg = state.lang === 'en' ? `AI Studio · ${state.voice}` : `صوت الاستديو · ${state.voice}`;
+    audioStatusWarn = false;
+    updateAudioUI();
+
+    audio.onended = () => {
+      isPlayingAudio = false;
+      activeAudioEl = null;
+      updateAudioUI();
+    };
+    audio.onerror = () => {
+      audioStatusMsg = 'تعذر تشغيل صوت استديو، تم التبديل لصوت المتصفح الهادئ';
+      audioStatusWarn = true;
+      playBrowserFallback(textToRead);
+    };
+    await audio.play();
+  } catch (err) {
+    audioStatusMsg = 'تعذر تشغيل صوت استديو، تم التبديل لصوت المتصفح الهادئ';
+    audioStatusWarn = true;
+    playBrowserFallback(textToRead);
+  }
+}
+
+function playBrowserFallback(text) {
+  if (!('speechSynthesis' in window)) {
+    audioStatusMsg = 'المتصفح لا يدعم الصوت حالياً';
+    audioStatusWarn = true;
+    isPlayingAudio = false;
+    updateAudioUI();
+    return;
+  }
+  const u = new SpeechSynthesisUtterance(text);
+  const hasAr = /[\u0600-\u06FF]/.test(text);
+  u.lang = hasAr ? 'ar-SA' : 'en-US';
+  u.rate = 0.88;
+  u.onstart = () => { isPlayingAudio = true; updateAudioUI(); };
+  u.onend = () => { isPlayingAudio = false; updateAudioUI(); };
+  u.onerror = () => { isPlayingAudio = false; updateAudioUI(); };
+  window.speechSynthesis.speak(u);
+}
+
+/* =========================================================
+   OPTIONAL COLLAPSED AI STUDIO TUTOR (Single Question)
+   ========================================================= */
+function toggleTutorPanel() {
+  tutorOpen = !tutorOpen;
+  const panel = document.getElementById('tutorPanel');
+  if (panel) panel.classList.toggle('open', tutorOpen);
+}
+
+async function askStudioTutor() {
+  const input = document.getElementById('tutorInput');
+  const q = (input?.value || '').trim();
+  if (!q) return;
+
+  const key = getApiKey();
+  const step = getCurrentStep();
+  tutorLoading = true;
+  tutorReplyText = '';
+  renderTutorReply();
+
+  if (!key) {
+    tutorLoading = false;
+    tutorReplyText = 'أضف مفتاح Google AI Studio من زر «إعدادات الاستديو» بالأعلى للإجابة عن سؤالك داخل هذه الخطوة.';
+    renderTutorReply();
+    return;
+  }
+
+  try {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${state.tutorModel}:generateContent?key=${encodeURIComponent(key)}`;
+    const sysText = `You are a calm, encouraging Arabic tutor. Answer strictly about the current lesson step ("${step.titleAr} / ${step.titleEn}") in 2 to 3 short, gentle, crystal-clear sentences in Arabic (with brief English clarity if helpful).`;
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: sysText }] },
+        contents: [{ parts: [{ text: `Lesson explanation: ${step.expAr}\nLearner question: ${q}` }] }]
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    tutorReplyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'لم أتمكن من صياغة إجابة الآن، حاول مرة أخرى.';
+  } catch {
+    tutorReplyText = 'تعذر الاتصال بنموذج الاستديو الآن. تأكد من صحة المفتاح أو الاتصال بالإنترنت.';
+  } finally {
+    tutorLoading = false;
+    renderTutorReply();
+  }
+}
+
+function renderTutorReply() {
+  const el = document.getElementById('tutorReplyBox');
+  if (!el) return;
+  if (tutorLoading) {
+    el.innerHTML = `<div class="tutor-reply" style="color:var(--text-muted)">جاري التفكير بهدوء…</div>`;
+  } else if (tutorReplyText) {
+    el.innerHTML = `<div class="tutor-reply">${escapeHtml(tutorReplyText)}</div>`;
+  } else {
+    el.innerHTML = '';
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* =========================================================
+   RENDERING — STRICTLY ONE FOCUSED STEP
+   ========================================================= */
+function renderHeaderStatus() {
+  const hasKey = getApiKey().length > 10;
+  document.getElementById('headerDot').classList.toggle('connected', hasKey);
+  document.getElementById('modalDot').classList.toggle('connected', hasKey);
+  const pill = document.getElementById('studioStatusPill');
+  const txt = document.getElementById('studioStatusText');
+  pill.classList.toggle('ok', hasKey);
+  txt.textContent = hasKey
+    ? 'مفتاح الاستديو محفوظ محلياً'
+    : 'وضع المتصفح الاحتياطي — أضف مفتاحك لصوت استديو';
+}
+
+function renderFocalVisual(step) {
+  if (step.focalType === 'rtl') {
+    return `
+      <div class="rtl-visual">
+        <span class="rtl-pill">البداية</span>
+        <div class="rtl-line" aria-hidden="true"></div>
+        <span class="rtl-pill">النهاية</span>
+      </div>
+      <div class="focal-caption">${escapeHtml(step.captionAr)}</div>`;
+  }
+  if (step.focalType === 'letter') {
+    return `
+      <div class="big-letter">${escapeHtml(step.glyph)}</div>
+      <div class="focal-caption">${escapeHtml(step.captionAr || '')}</div>`;
+  }
+  if (step.focalType === 'numbers') {
+    return `
+      <div class="numbers-row">
+        ${step.items.map(n => `
+          <div class="num-tile">
+            <span class="ar-num">${escapeHtml(n.ar)}</span>
+            <span class="en-num">${escapeHtml(n.en)}</span>
+          </div>`).join('')}
+      </div>
+      <div class="focal-caption">${escapeHtml(step.captionAr || '')}</div>`;
+  }
+  if (step.focalType === 'connectConcept') {
+    return `
+      <div class="big-letter" style="font-size:clamp(3.6rem,11vw,5rem)">بـتـب</div>
+      <div class="focal-caption">${escapeHtml(step.captionAr)}</div>`;
+  }
+  if (step.focalType === 'shapes') {
+    const f = step.forms[shapeIdx % step.forms.length];
+    return `
+      <div class="seg-control" role="tablist">
+        ${step.forms.map((item, i) => `
+          <button type="button" class="seg-btn ${i === shapeIdx ? 'active' : ''}" onclick="setShape(${i})">${escapeHtml(item.label)}</button>
+        `).join('')}
+      </div>
+      <div class="big-letter" style="margin-top:6px">${escapeHtml(f.glyph)}</div>
+      <div class="focal-caption">${escapeHtml(f.note)}</div>`;
+  }
+  if (step.focalType === 'join') {
+    return `
+      <div class="join-stage ${isJoined ? 'joined' : ''}">
+        <span class="join-char">${escapeHtml(isJoined ? step.joinedGlyph : step.rightGlyph)}</span>
+        <span class="join-plus">+</span>
+        ${isJoined ? '' : `<span class="join-char">${escapeHtml(step.leftGlyph)}</span>`}
+      </div>
+      <button type="button" class="soft-action-btn" onclick="toggleJoin()">
+        ${isJoined ? 'فصل الحرفين' : 'وصل الحرفين'}
+      </button>`;
+  }
+  if (step.focalType === 'quiz') {
+    const ok = quizPicked === step.answerIndex;
+    return `
+      <div style="font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:4px">${escapeHtml(step.questionAr)}</div>
+      <div class="quiz-options">
+        ${step.options.map((opt, idx) => {
+          let cls = '';
+          if (quizPicked !== null) {
+            if (idx === step.answerIndex) cls = 'correct';
+            else if (idx === quizPicked) cls = 'wrong';
+          }
+          return `<button type="button" class="quiz-opt ${cls}" onclick="pickQuiz(${idx})">${escapeHtml(opt)}</button>`;
+        }).join('')}
+      </div>
+      <div class="quiz-feedback ${quizPicked !== null && !ok ? 'err' : ''}">
+        ${quizPicked === null ? '' : (ok ? 'إجابة جميلة وصحيحة' : 'جرّب مرة أخرى بهدوء')}
+      </div>`;
+  }
+  return '';
+}
+
+function renderStep() {
+  const unit = getCurrentUnit();
+  const step = getCurrentStep();
+  const total = unit.steps.length;
+  const pct = Math.round(((state.stepIdx + 1) / total) * 100);
+
+  document.documentElement.dir = state.lang === 'en' ? 'ltr' : 'rtl';
+  document.documentElement.lang = state.lang === 'en' ? 'en' : 'ar';
+
+  document.getElementById('progressLabel').textContent = state.lang === 'en'
+    ? `Unit ${unit.id} · Step ${state.stepIdx + 1} of ${total}`
+    : `الوحدة ${unit.id} · الخطوة ${state.stepIdx + 1} من ${total}`;
+  document.getElementById('unitShortName').textContent = state.lang === 'en' ? unit.titleEn : unit.titleAr;
+  document.getElementById('progressFill').style.width = `${pct}%`;
+
+  const explanationHtml = state.lang === 'en'
+    ? `<p class="exp-text en-text">${escapeHtml(step.expEn)}</p>`
+    : state.lang === 'ar'
+      ? `<p class="exp-text">${escapeHtml(step.expAr)}</p>`
+      : `<p class="exp-text">${escapeHtml(step.expAr)}<span class="exp-en">${escapeHtml(step.expEn)}</span></p>`;
+
+  const card = document.getElementById('stepCard');
+  card.innerHTML = `
+    <div class="step-kicker">${escapeHtml(state.lang === 'en' ? unit.titleEn : unit.titleAr)}</div>
+    <h1 class="step-title">${escapeHtml(state.lang === 'en' ? step.titleEn : step.titleAr)}</h1>
+
+    <div class="focal-box" id="focalBox">
+      ${renderFocalVisual(step)}
+    </div>
+
+    <div class="explanation-box">
+      ${explanationHtml}
+      <div class="exp-audio-row">
+        <button type="button" class="audio-btn" id="expAudioBtn" onclick="toggleExplanationAudio()"></button>
+        <span class="audio-status" id="expAudioStatus"></span>
+      </div>
+    </div>
+
+    <div class="tutor-wrap">
+      <button type="button" class="tutor-toggle" onclick="toggleTutorPanel()">
+        ${state.lang === 'en' ? 'Have a question about this step?' : 'هل لديك سؤال عن هذه الخطوة؟'}
+      </button>
+      <div class="tutor-panel ${tutorOpen ? 'open' : ''}" id="tutorPanel">
+        <div class="tutor-input-row">
+          <input type="text" id="tutorInput" placeholder="${state.lang === 'en' ? 'Ask a brief question about this step...' : 'اكتب سؤالاً بسيطاً عن هذه الخطوة...'}" onkeydown="if(event.key==='Enter')askStudioTutor()">
+          <button type="button" class="tutor-send" onclick="askStudioTutor()">${state.lang === 'en' ? 'Ask' : 'اسأل'}</button>
+        </div>
+        <div id="tutorReplyBox"></div>
+      </div>
+    </div>
+  `;
+
+  updateAudioUI();
+  renderTutorReply();
+
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const isFirst = unit.id === 1 && state.stepIdx === 0;
+  const isLast = unit.id === 3 && state.stepIdx === total - 1;
+  prevBtn.disabled = isFirst;
+  nextBtn.disabled = isLast;
+  prevBtn.textContent = state.lang === 'en' ? 'Previous' : 'السابق';
+  nextBtn.textContent = state.lang === 'en'
+    ? (state.stepIdx === total - 1 && unit.id < 3 ? 'Next Unit' : 'Next')
+    : (state.stepIdx === total - 1 && unit.id < 3 ? 'الوحدة التالية' : 'التالي');
+
+  renderHeaderStatus();
+}
+
+function setShape(i) {
+  shapeIdx = i;
+  document.getElementById('focalBox').innerHTML = renderFocalVisual(getCurrentStep());
+}
+
+function toggleJoin() {
+  isJoined = !isJoined;
+  document.getElementById('focalBox').innerHTML = renderFocalVisual(getCurrentStep());
+}
+
+function pickQuiz(idx) {
+  quizPicked = idx;
+  document.getElementById('focalBox').innerHTML = renderFocalVisual(getCurrentStep());
+}
+
+function resetStepTransient() {
+  stopAudio();
+  audioStatusMsg = '';
+  audioStatusWarn = false;
+  shapeIdx = 0;
+  isJoined = false;
+  quizPicked = null;
+  tutorOpen = false;
+  tutorReplyText = '';
+  tutorLoading = false;
+}
+
+function prevStep() {
+  const unit = getCurrentUnit();
+  if (state.stepIdx > 0) {
+    state.stepIdx--;
+  } else if (unit.id > 1) {
+    state.unitId = unit.id - 1;
+    state.stepIdx = getCurrentUnit().steps.length - 1;
+  }
+  resetStepTransient();
+  saveState();
+  renderStep();
+}
+
+function nextStep() {
+  const unit = getCurrentUnit();
+  if (state.stepIdx < unit.steps.length - 1) {
+    state.stepIdx++;
+  } else if (unit.id < 3) {
+    state.unitId = unit.id + 1;
+    state.stepIdx = 0;
+  }
+  resetStepTransient();
+  saveState();
+  renderStep();
+}
+
+function selectUnit(id) {
+  const u = UNITS.find(x => x.id === id);
+  if (!u || !u.active) return;
+  state.unitId = id;
+  state.stepIdx = 0;
+  resetStepTransient();
+  saveState();
+  closeModal('roadmapModal');
+  renderStep();
+}
+
+/* =========================================================
+   MODALS
+   ========================================================= */
+function openModal(id) {
+  if (id === 'roadmapModal') {
+    document.getElementById('roadmapList').innerHTML = UNITS.map(u => {
+      const isCur = u.id === state.unitId;
+      return `
+        <button type="button" class="roadmap-item ${u.active ? 'active-unit' : 'upcoming'} ${isCur ? 'current' : ''}" ${u.active ? `onclick="selectUnit(${u.id})"` : 'disabled'}>
+          <div>
+            <div class="rm-title">${u.id}. ${escapeHtml(u.titleAr)}</div>
+            <div class="rm-sub en-text">${escapeHtml(u.titleEn)}</div>
+          </div>
+          <span class="rm-badge">${u.active ? (isCur ? 'الوحدة الحالية' : `${u.steps.length} خطوات`) : 'قريباً'}</span>
+        </button>`;
+    }).join('');
+  }
+  if (id === 'studioModal') {
+    document.getElementById('apiKeyInput').value = getApiKey();
+    document.getElementById('langSelect').value = state.lang;
+    document.getElementById('voiceSelect').value = state.voice;
+    document.getElementById('ttsModelSelect').value = state.ttsModel;
+    document.getElementById('tutorModelSelect').value = state.tutorModel;
+    renderHeaderStatus();
+  }
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function saveStudioSettings() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  try {
+    if (key) localStorage.setItem(STORAGE_KEY_API, key);
+    else localStorage.removeItem(STORAGE_KEY_API);
+  } catch {}
+  state.lang = document.getElementById('langSelect').value;
+  state.voice = document.getElementById('voiceSelect').value;
+  state.ttsModel = document.getElementById('ttsModelSelect').value;
+  state.tutorModel = document.getElementById('tutorModelSelect').value;
+  saveState();
+  closeModal('studioModal');
+  renderStep();
+}
+
+function clearApiKey() {
+  try { localStorage.removeItem(STORAGE_KEY_API); } catch {}
+  document.getElementById('apiKeyInput').value = '';
+  audioCache.clear();
+  renderHeaderStatus();
+}
+
+function testStudioAudio() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  try {
+    if (key) localStorage.setItem(STORAGE_KEY_API, key);
+  } catch {}
+  state.voice = document.getElementById('voiceSelect').value;
+  renderHeaderStatus();
+  closeModal('studioModal');
+  toggleExplanationAudio(
+    'أهلاً بك. هذا صوت الشرح الهادئ من استديو التعليم، خطوة بخطوة وبوضوح.',
+    `test|${state.voice}`
+  );
+}
+
+// Initial boot
+renderStep();
+</script>
+</body>
+</html>
