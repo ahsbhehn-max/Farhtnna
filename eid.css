@@ -1,0 +1,730 @@
+:root {
+  --emerald-deep: #03130f;
+  --gold-light: #fff3c4;
+  --gold-main: #d4af37;
+  --gold-dark: #9c761c;
+  --text-main: #faf6ec;
+  --text-soft: #d5dedb;
+  --glass: rgba(5, 24, 20, 0.56);
+  --border-gold: rgba(212, 175, 55, 0.42);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Tajawal', sans-serif;
+  background-color: var(--emerald-deep);
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* الخلفية الواقعية مع حركة Ken Burns السينمائية */
+.hero-bg {
+  position: fixed;
+  inset: -4%;
+  background: url('eid-bg.jpg') center top / cover no-repeat;
+  z-index: -3;
+  animation: kenBurns 22s ease-in-out infinite alternate;
+}
+
+.bg-overlay {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(3, 19, 15, 0.25) 0%,
+    rgba(3, 19, 15, 0.58) 55%,
+    rgba(2, 13, 10, 0.9) 100%
+  );
+  z-index: -2;
+}
+
+#dustCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* زر الصوت العائم مع أعمدة الإيقاع */
+.audio-btn {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(4, 22, 18, 0.72);
+  color: var(--gold-light);
+  border: 1px solid var(--border-gold);
+  border-radius: 999px;
+  padding: 8px 15px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.audio-btn:hover {
+  border-color: var(--gold-light);
+  transform: translateY(-1px);
+}
+
+.eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 13px;
+}
+
+.eq-bars i {
+  display: block;
+  width: 2.5px;
+  height: 5px;
+  background: var(--gold-main);
+  border-radius: 2px;
+  transition: height 0.2s ease;
+}
+
+.eq-bars.playing i:nth-child(1) { animation: eq 0.7s infinite alternate; }
+.eq-bars.playing i:nth-child(2) { animation: eq 0.5s 0.2s infinite alternate; }
+.eq-bars.playing i:nth-child(3) { animation: eq 0.65s 0.1s infinite alternate; }
+
+/* الحاوية الرئيسية */
+.container {
+  flex: 1;
+  width: 100%;
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 190px 18px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* شاشة البداية */
+.intro-screen {
+  width: 100%;
+  text-align: center;
+  animation: heroReveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.intro-content {
+  padding: 20px 12px;
+}
+
+.ornament-line {
+  display: block;
+  width: 80px;
+  height: 2px;
+  margin: 0 auto 14px;
+  background: linear-gradient(90deg, transparent, var(--gold-main), transparent);
+}
+
+.eyebrow,
+.brand-badge {
+  color: var(--gold-light);
+  font-size: 0.98rem;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.main-title,
+.greeting-title {
+  font-family: 'Amiri', serif;
+  font-size: clamp(2.7rem, 8vw, 4.1rem);
+  line-height: 1.25;
+  margin-bottom: 14px;
+}
+
+.greeting-title {
+  font-size: clamp(2.1rem, 6.5vw, 3.1rem);
+}
+
+/* لمعة ذهبية متحركة على العناوين */
+.shimmer-text {
+  background: linear-gradient(
+    110deg,
+    #b68e28 15%,
+    #fff4c2 45%,
+    #d4af37 60%,
+    #9e771b 85%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldShimmer 4.5s linear infinite;
+}
+
+.subtitle {
+  color: var(--text-soft);
+  font-size: 1.08rem;
+  line-height: 1.9;
+  max-width: 460px;
+  margin: 0 auto 28px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+.audio-hint {
+  margin-top: 14px;
+  font-size: 0.82rem;
+  color: rgba(255, 243, 196, 0.72);
+}
+
+/* شريط المُنشئ أعلى البطاقة بعد الإنشاء من صفحة التصميم */
+.creator-bar {
+  background: rgba(4, 22, 18, 0.82);
+  border: 1px solid rgba(255, 232, 145, 0.55);
+  border-radius: 20px;
+  padding: 16px 14px 12px;
+  margin-bottom: 16px;
+  text-align: center;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+.creator-bar-title {
+  color: var(--gold-light);
+  font-size: 0.94rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.creator-bar-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.creator-bar .copy-feedback {
+  margin-top: 8px;
+  min-height: 16px;
+}
+
+/* البطاقة الزجاجية الفاخرة مع أنيميشن الطفو واللمعة */
+.greeting-section {
+  width: 100%;
+  animation: cardUnfold 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.greeting-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--glass);
+  border: 1px solid var(--border-gold);
+  border-radius: 26px;
+  padding: 12px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), inset 0 0 28px rgba(212, 175, 55, 0.08);
+}
+
+.card-float {
+  animation: floatCard 6s ease-in-out infinite;
+}
+
+.card-shine {
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 243, 196, 0.14) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: shineSweep 7.5s ease-in-out infinite;
+}
+
+.card-inner {
+  position: relative;
+  z-index: 2;
+  border: 1px solid rgba(255, 243, 196, 0.22);
+  border-radius: 18px;
+  padding: 28px 18px;
+  text-align: center;
+}
+
+.recipient-line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+
+.recipient-prefix {
+  font-size: 0.92rem;
+  color: var(--text-soft);
+}
+
+.recipient-line strong,
+.sender-line strong {
+  font-family: 'Amiri', serif;
+  color: var(--gold-light);
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+
+.greeting-message {
+  color: var(--text-soft);
+  font-size: 1.03rem;
+  line-height: 1.95;
+  margin-bottom: 20px;
+  min-height: 76px;
+  white-space: pre-line;
+}
+
+/* مؤشر الكتابة المتوهج */
+.typing-cursor::after {
+  content: "|";
+  display: inline-block;
+  color: var(--gold-light);
+  margin-right: 3px;
+  animation: blinkCursor 0.75s infinite;
+}
+
+.sender-line {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 22px;
+  color: var(--text-soft);
+}
+
+/* العداد التنازلي + رسالة تهنئة العيد */
+.countdown-box {
+  background: rgba(3, 19, 15, 0.65);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 14px;
+  padding: 16px 12px;
+  margin-bottom: 18px;
+}
+
+.countdown-label {
+  font-size: 0.9rem;
+  color: var(--gold-light);
+  margin-bottom: 10px;
+}
+
+/* الأيام على اليسار والثواني على اليمين */
+.countdown-grid {
+  direction: ltr;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.time-unit {
+  direction: rtl;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  padding: 8px 4px;
+}
+
+.time-unit span {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-unit small {
+  font-size: 0.76rem;
+  color: var(--text-soft);
+}
+
+.eid-welcome {
+  padding: 6px 4px;
+  animation: heroReveal 0.8s ease forwards;
+}
+
+.welcome-title {
+  font-family: 'Amiri', serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.welcome-text {
+  font-family: 'Amiri', serif;
+  font-size: 1.1rem;
+  line-height: 1.85;
+  color: var(--text-main);
+}
+
+/* الإضافات: دعاء + تكبيرات واستغفار بحلقة تقدم وأنيميشن موجة مطابق للعداد */
+.extras-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.extra-box {
+  background: rgba(3, 19, 15, 0.62);
+  border: 1px solid rgba(212, 175, 55, 0.26);
+  border-radius: 14px;
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.extra-title {
+  font-size: 0.86rem;
+  color: var(--gold-light);
+  font-weight: 700;
+}
+
+.dua-text {
+  font-family: 'Amiri', serif;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--text-main);
+  transition: opacity 0.25s ease;
+}
+
+.mini-gold-btn {
+  background: rgba(212, 175, 55, 0.18);
+  color: var(--gold-light);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.tasbeeh-phrase {
+  font-family: 'Amiri', serif;
+  font-size: 1.12rem;
+  color: var(--gold-light);
+}
+
+.tasbeeh-ring-btn {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 0;
+  background: radial-gradient(circle at 35% 30%, rgba(20, 74, 60, 0.92), rgba(4, 22, 18, 0.96));
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 22px rgba(212, 175, 55, 0.18);
+  transition: transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tasbeeh-ring-btn:active {
+  transform: scale(0.94);
+}
+
+.tasbeeh-ring-btn.tap-ripple::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 243, 196, 0.78);
+  animation: ringRipple 0.5s ease-out forwards;
+  pointer-events: none;
+}
+
+.progress-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 6;
+}
+
+.ring-progress {
+  fill: none;
+  stroke: url(#eidRingGrad);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 314.16;
+  stroke-dashoffset: 314.16;
+  transition: stroke-dashoffset 0.28s ease;
+}
+
+.tasbeeh-btn-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tasbeeh-num {
+  font-size: 2.05rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tasbeeh-sub {
+  margin-top: 3px;
+  font-size: 0.74rem;
+  color: var(--text-soft);
+}
+
+.tasbeeh-total-line {
+  font-size: 0.8rem;
+  color: var(--text-soft);
+}
+
+.tasbeeh-total-line strong {
+  color: var(--gold-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.reset-link {
+  background: none;
+  border: none;
+  color: var(--text-soft);
+  font-size: 0.78rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* الأزرار الأساسية */
+.gold-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  background: linear-gradient(135deg, #fff0b3 0%, #d4af37 55%, #a17c1d 100%);
+  color: #051c17;
+  border: none;
+  border-radius: 999px;
+  padding: 14px 38px;
+  font-family: inherit;
+  font-size: 1.08rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pulse-glow {
+  animation: pulseBtn 2.6s ease-in-out infinite;
+}
+
+.gold-btn:hover {
+  transform: translateY(-2px);
+}
+
+.outline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  background: rgba(212, 175, 55, 0.08);
+  color: var(--gold-light);
+  border: 1px solid var(--gold-main);
+  border-radius: 999px;
+  padding: 10px 24px;
+  font-family: inherit;
+  font-size: 0.94rem;
+  cursor: pointer;
+}
+
+.ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  background: transparent;
+  color: var(--text-soft);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.small-btn {
+  padding: 10px 20px;
+  font-size: 0.92rem;
+}
+
+/* نموذج التخصيص وخيار الجميع */
+.custom-form {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(212, 175, 55, 0.25);
+  text-align: right;
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.mode-btn {
+  background: rgba(3, 19, 15, 0.75);
+  color: var(--text-soft);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mode-btn.active {
+  background: linear-gradient(135deg, #f5d77a, #c79a26);
+  color: #051c17;
+  font-weight: 700;
+  border-color: transparent;
+}
+
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--gold-light);
+  margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  background: rgba(3, 19, 15, 0.82);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.94rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.copy-feedback {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--gold-light);
+  min-height: 18px;
+}
+
+/* التذييل */
+.footer {
+  text-align: center;
+  padding: 16px 16px 24px;
+}
+
+.footer a {
+  color: var(--gold-light);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+/* الأنيميشن */
+@keyframes kenBurns {
+  0% { transform: scale(1) translateY(0); }
+  100% { transform: scale(1.08) translateY(-10px); }
+}
+
+@keyframes goldShimmer {
+  to { background-position: 220% center; }
+}
+
+@keyframes pulseBtn {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.55); }
+  50% { box-shadow: 0 0 26px 8px rgba(212, 175, 55, 0.15); }
+}
+
+@keyframes heroReveal {
+  from { opacity: 0; transform: translateY(28px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cardUnfold {
+  from { opacity: 0; transform: translateY(34px) scale(0.93); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes floatCard {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes shineSweep {
+  0%, 60% { left: -120%; }
+  100% { left: 160%; }
+}
+
+@keyframes blinkCursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes ringRipple {
+  0% { transform: scale(1); opacity: 0.85; }
+  100% { transform: scale(1.24); opacity: 0; }
+}
+
+@keyframes eq {
+  from { height: 4px; }
+  to { height: 13px; }
+}
+
+@media (max-width: 520px) {
+  .container {
+    padding-top: 165px;
+  }
+  .extras-grid {
+    grid-template-columns: 1fr;
+  }
+}
